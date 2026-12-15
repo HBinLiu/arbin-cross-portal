@@ -1,0 +1,45 @@
+# deps / build
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+.turbo/
+.umi/
+.src/.umi/
+.swc/
+
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ide / os
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# logs / data
+*.log
+tmp/
+data/
+uploads/
+
+# generated
+apps/control-api/openapi.json
+packages/commerce-sdk/src/generated/

@@ -1,0 +1,10 @@
+{
+  "name": "@arbin/sites-example-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"Next console scaffold next\"",
+    "build": "echo ok",
+    "lint": "echo ok"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@arbin/sites-example-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"Astro scaffold next\"",
+    "build": "echo ok",
+    "lint": "echo ok"
+  }
+}

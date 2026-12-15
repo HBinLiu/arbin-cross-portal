@@ -1,0 +1,17 @@
+# Application processes only. Postgres / Redis / Nginx run on the host.
+services:
+  control-api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://arbin:arbin@host.docker.internal:5432/arbin_platform
+      REDIS_URL: redis://host.docker.internal:6379/0
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # frontend/admin、frontend/payload、site-* 脚手架落地后在此追加

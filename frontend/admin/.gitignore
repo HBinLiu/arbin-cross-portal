@@ -1,0 +1,8 @@
+/node_modules
+/.umi
+/.umi-production
+/dist
+/src/.umi
+/src/.umi-production
+.swc
+*.local

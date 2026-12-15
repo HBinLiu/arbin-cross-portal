@@ -1,0 +1,6 @@
+packages:
+  - "frontend/*"
+  - "frontend/site-apps/*"
+  - "frontend/site-apps/*/web"
+  - "frontend/site-apps/*/app"
+  - "packages/*"
