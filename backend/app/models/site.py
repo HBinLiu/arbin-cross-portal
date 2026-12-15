@@ -1,33 +1,17 @@
-from datetime import datetime
+from sqlalchemy import Boolean, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.db import Base
+from app.db import Base, table_name
+from app.models.mixins import TimestampMixin
 
 
-class Site(Base):
-    __tablename__ = "sites"
+class Site(TimestampMixin, Base):
+    __tablename__ = table_name("sites")
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(128))
-    app_type: Mapped[str] = mapped_column(String(64), default="tool")
+    description: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(64), default="tool")  # 字典 site_category
     status: Mapped[str] = mapped_column(String(32), default="active")  # active|disabled
     allow_credits_without_sub: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-
-    domains: Mapped[list["SiteDomain"]] = relationship(back_populates="site")
-
-
-class SiteDomain(Base):
-    __tablename__ = "site_domains"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    site_id: Mapped[str] = mapped_column(String(36), ForeignKey("sites.id"), index=True)
-    host: Mapped[str] = mapped_column(String(255), unique=True, index=True)
-    is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
-    dns_status: Mapped[str] = mapped_column(String(32), default="pending")  # pending|verified
-    cert_status: Mapped[str] = mapped_column(String(32), default="pending")  # pending|ready
-
-    site: Mapped[Site] = relationship(back_populates="domains")

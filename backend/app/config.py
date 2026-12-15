@@ -1,15 +1,24 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+_REPO_ROOT = _BACKEND_DIR.parent
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # 优先读仓库根 .env（与 scripts/start-*.sh 一致）；backend/.env 可覆盖
+    model_config = SettingsConfigDict(
+        env_file=(_REPO_ROOT / ".env", _BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     database_url: str = "postgresql+psycopg://arbin:arbin@127.0.0.1:5432/arbin_platform"
     redis_url: str = "redis://127.0.0.1:6379/0"
 
-    staff_session_secret: str = "dev-staff-session-secret-change-me-32b"
+    admin_session_secret: str = "dev-admin-session-secret-change-me-32b"
     site_session_secret: str = "dev-site-session-secret-change-me-32b"
     access_token_expire_minutes: int = 60 * 24 * 7
 

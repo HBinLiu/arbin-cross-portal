@@ -20,9 +20,10 @@
 - 平台统一商户；订阅**不自动续费**
 - 平台库用 **`site_id` 逻辑隔离** — 禁止一站一库
 - 站点会员：邮箱登录，唯一约束 **`(site_id, email)`**，**不做跨站 SSO**
-- `staff` ≠ 站点 `users`；仅 **super_admin** 可 `site.enter`
+- `admin` ≠ 站点 `users`；仅 **super_admin** 可 `site.enter`
 - 钱与权益只经 **`backend/`**；前端用 `commerce-sdk`
 - PSP 暂缓 — 仅 **FakePaymentProvider**
+- 新建表必须有 **`created_at` / `updated_at`**（默认 now；用 `TimestampMixin`）
 
 ## 工作流
 

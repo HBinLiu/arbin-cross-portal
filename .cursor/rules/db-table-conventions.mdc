@@ -1,0 +1,34 @@
+---
+description: 中台 Postgres 建表约定（前缀、时间字段、排序字段）
+alwaysApply: true
+globs:
+  - backend/app/models/**/*
+  - backend/alembic/versions/**/*
+---
+
+# 建表约定
+
+## 表名前缀
+
+- 中台业务表：`con_*`（经 `app.db.table_name()`）
+- 工具业务：`app_<tool>_*` 或独立 schema
+- CMS：独立 database，不与中台混前缀
+
+## 时间字段（强制）
+
+**每张新建业务表**必须包含：
+
+| 字段 | 类型 | 默认 |
+|---|---|---|
+| `created_at` | `timestamptz` | `now()` / `CURRENT_TIMESTAMP` |
+| `updated_at` | `timestamptz` | `now()`；ORM 更新时刷新（`onupdate`） |
+
+实现：模型继承 `app.models.mixins.TimestampMixin`，勿手写重复列。
+
+Alembic `create_table` 时同步写出这两列（`server_default=sa.text("CURRENT_TIMESTAMP")`）。
+
+## 排序字段
+
+需要人工排序的实体用列名 **`sort`**（`integer`，默认 `0`；升序展示）。
+
+禁止 `sort_order`、`order`、`seq` 等别名。

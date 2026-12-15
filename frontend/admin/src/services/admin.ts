@@ -1,6 +1,6 @@
 import { request } from '@umijs/max';
 
-export type StaffMe = {
+export type AdminMe = {
   id: string;
   email: string;
   role: string;
@@ -12,7 +12,8 @@ export type Site = {
   id: string;
   slug: string;
   name: string;
-  app_type: string;
+  description?: string;
+  category: string;
   status: string;
 };
 
@@ -24,22 +25,20 @@ export async function login(email: string, password: string) {
 }
 
 export async function fetchMe() {
-  return request<StaffMe>('/api/v1/admin/me', { method: 'GET' });
+  return request<AdminMe>('/api/v1/admin/me', { method: 'GET' });
 }
 
 export async function listSites() {
   return request<Site[]>('/api/v1/admin/sites', { method: 'GET' });
 }
 
-export async function createSite(body: { slug: string; name: string; app_type?: string }) {
+export async function createSite(body: {
+  slug: string;
+  name: string;
+  description?: string;
+  category?: string;
+}) {
   return request<Site>('/api/v1/admin/sites', { method: 'POST', data: body });
-}
-
-export async function bindDomain(siteId: string, host: string, isPrimary = true) {
-  return request<{ id: string; host: string; dns_status: string }>(
-    `/api/v1/admin/sites/${siteId}/domains`,
-    { method: 'POST', data: { host, is_primary: isPrimary } },
-  );
 }
 
 export async function createPlan(
@@ -57,4 +56,183 @@ export async function createCreditPack(
     method: 'POST',
     data: body,
   });
+}
+
+/** 数据字典（类型 + 字典项，参考若依式维护） */
+export type DictType = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  status: string;
+};
+
+export type DictItem = {
+  id: string;
+  type_code: string;
+  value: string;
+  label: string;
+  sort: number;
+  status: string;
+  remark: string;
+};
+
+export type DictOption = { label: string; value: string };
+
+export async function listDictOptions(code: string) {
+  return request<DictOption[]>(`/api/v1/admin/dicts/${code}/options`, { method: 'GET' });
+}
+
+export async function listDictTypes() {
+  return request<DictType[]>('/api/v1/admin/dicts', { method: 'GET' });
+}
+
+export async function listDictItems(code: string) {
+  return request<DictItem[]>(`/api/v1/admin/dicts/${code}/items`, { method: 'GET' });
+}
+
+export async function updateDictType(
+  typeId: string,
+  body: { name?: string; description?: string; status?: string },
+) {
+  return request<DictType>(`/api/v1/admin/dicts/types/${typeId}`, { method: 'PATCH', data: body });
+}
+
+export async function createDictItem(
+  code: string,
+  body: { value: string; label: string; sort?: number; remark?: string },
+) {
+  return request<DictItem>(`/api/v1/admin/dicts/${code}/items`, { method: 'POST', data: body });
+}
+
+export async function updateDictItem(
+  itemId: string,
+  body: { label?: string; sort?: number; status?: string; remark?: string },
+) {
+  return request<DictItem>(`/api/v1/admin/dicts/items/${itemId}`, { method: 'PATCH', data: body });
+}
+
+/** 管理账号 / 角色权限 */
+export type PermissionGroup = {
+  group: string;
+  permissions: { code: string; label: string }[];
+};
+
+export type RoleAccount = {
+  code: string;
+  name: string;
+  description: string;
+  status: string;
+  is_system: boolean;
+  permissions: string[];
+};
+
+export type AdminAccount = {
+  id: string;
+  email: string;
+  password: string;
+  role: string;
+  status: string;
+  site_ids: string[];
+};
+
+export async function listPermissionCatalog() {
+  return request<PermissionGroup[]>('/api/v1/admin/permissions', { method: 'GET' });
+}
+
+export async function listRoles() {
+  return request<RoleAccount[]>('/api/v1/admin/roles', { method: 'GET' });
+}
+
+export async function createRole(body: {
+  code: string;
+  name: string;
+  description?: string;
+  permissions?: string[];
+}) {
+  return request<RoleAccount>('/api/v1/admin/roles', { method: 'POST', data: body });
+}
+
+export async function updateRole(
+  code: string,
+  body: { name?: string; description?: string; status?: string; permissions?: string[] },
+) {
+  return request<RoleAccount>(`/api/v1/admin/roles/${code}`, { method: 'PATCH', data: body });
+}
+
+export async function listAdmins() {
+  return request<AdminAccount[]>('/api/v1/admin/admins', { method: 'GET' });
+}
+
+export async function createAdmin(body: {
+  email: string;
+  password: string;
+  role: string;
+  site_ids?: string[];
+}) {
+  return request<AdminAccount>('/api/v1/admin/admins', { method: 'POST', data: body });
+}
+
+export async function updateAdmin(
+  adminId: string,
+  body: { role?: string; status?: string; password?: string; site_ids?: string[] },
+) {
+  return request<AdminAccount>(`/api/v1/admin/admins/${adminId}`, { method: 'PATCH', data: body });
+}
+
+/** 会员 / 订单 */
+export type PageResult<T> = {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type Member = {
+  id: string;
+  site_id: string;
+  site_name: string;
+  email: string;
+  password: string;
+  status: string;
+  credit_balance: number;
+  created_at: string;
+};
+
+export type OrderRow = {
+  id: string;
+  site_id: string;
+  site_name: string;
+  user_id: string;
+  user_email: string;
+  sku_type: string;
+  sku_id: string;
+  amount_cents: number;
+  currency: string;
+  status: string;
+  created_at: string;
+};
+
+export async function listMembers(params: {
+  site_id?: string;
+  q?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request<PageResult<Member>>('/api/v1/admin/members', { method: 'GET', params });
+}
+
+export async function updateMember(userId: string, body: { status: string }) {
+  return request<Member>(`/api/v1/admin/members/${userId}`, { method: 'PATCH', data: body });
+}
+
+export async function listOrders(params: {
+  site_id?: string;
+  status?: string;
+  sku_type?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request<PageResult<OrderRow>>('/api/v1/admin/orders', { method: 'GET', params });
 }

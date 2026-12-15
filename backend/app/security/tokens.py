@@ -5,7 +5,7 @@ import jwt
 
 from app.config import get_settings
 
-ActorKind = Literal["staff", "site_user", "staff_superadmin"]
+ActorKind = Literal["admin", "site_user", "admin_superadmin"]
 
 
 def create_access_token(
@@ -16,7 +16,7 @@ def create_access_token(
     extra: dict[str, Any] | None = None,
 ) -> str:
     settings = get_settings()
-    secret = settings.staff_session_secret if actor.startswith("staff") else settings.site_session_secret
+    secret = settings.admin_session_secret if actor.startswith("admin") else settings.site_session_secret
     now = datetime.now(UTC)
     payload: dict[str, Any] = {
         "sub": subject,
@@ -31,9 +31,9 @@ def create_access_token(
     return jwt.encode(payload, secret, algorithm="HS256")
 
 
-def decode_token(token: str, *, expect_staff: bool) -> dict[str, Any]:
+def decode_token(token: str, *, expect_admin: bool) -> dict[str, Any]:
     settings = get_settings()
-    secret = settings.staff_session_secret if expect_staff else settings.site_session_secret
+    secret = settings.admin_session_secret if expect_admin else settings.site_session_secret
     try:
         return jwt.decode(token, secret, algorithms=["HS256"])
     except jwt.PyJWTError as exc:

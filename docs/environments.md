@@ -7,7 +7,7 @@
 | `APP_ENV` | `dev` / `prod`：`scripts/start-*.sh` 据此选热重载或生产启动 |
 | `DATABASE_URL` | 平台库 Postgres（SQLAlchemy 连接串） |
 | `REDIS_URL` | 队列 / 缓存（Celery；首期 worker 可后接） |
-| `STAFF_SESSION_SECRET` / `SITE_SESSION_SECRET` | 员工与站点会员 JWT 密钥（分开） |
+| `ADMIN_SESSION_SECRET` / `SITE_SESSION_SECRET` | 中台 admin 与站点会员 JWT 密钥（分开） |
 | `BOOTSTRAP_SUPERADMIN_*` | API 启动时若不存在则种子超管 |
 | `PAYMENT_PROVIDER` | 在选定 PSP 前固定为 `fake` |
 | `API_PORT` | API 监听端口（启动脚本，默认绑 127.0.0.1） |

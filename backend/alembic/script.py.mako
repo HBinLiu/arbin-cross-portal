@@ -17,6 +17,7 @@ depends_on: Union[str, Sequence[str], None] = ${repr(depends_on)}
 
 
 def upgrade() -> None:
+    # 新建表须含 created_at / updated_at（server_default=CURRENT_TIMESTAMP）
     ${upgrades if upgrades else "pass"}
 
 

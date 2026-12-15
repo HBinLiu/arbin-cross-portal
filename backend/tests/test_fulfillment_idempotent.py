@@ -8,13 +8,14 @@ def test_fake_fulfillment_idempotent(db_session):
     site_id = new_id()
     user_id = new_id()
     plan_id = new_id()
-    db_session.add(Site(id=site_id, slug="a", name="A", app_type="tool"))
+    db_session.add(Site(id=site_id, slug="a", name="A", category="tool"))
     db_session.add(
         SiteUser(
             id=user_id,
             site_id=site_id,
             email="u@example.com",
             password_hash=hash_password("secret12"),
+            password="secret12",
         )
     )
     db_session.add(

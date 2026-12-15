@@ -3,8 +3,19 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import admin_auth, admin_catalog, admin_sites, commerce, site_auth
-from app.bootstrap import ensure_bootstrap_superadmin
+from app.api import (
+    admin_auth,
+    admin_catalog,
+    admin_dicts,
+    admin_members,
+    admin_orders,
+    admin_roles,
+    admin_sites,
+    admin_admins,
+    commerce,
+    site_auth,
+)
+from app.bootstrap import ensure_bootstrap_superadmin, ensure_seed_dicts, ensure_seed_roles
 from app.config import get_settings
 from app.db import SessionLocal
 
@@ -14,6 +25,8 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         ensure_bootstrap_superadmin(db)
+        ensure_seed_roles(db)
+        ensure_seed_dicts(db)
     except Exception:
         # DB may be unavailable at import/test time; ignore — migrations handle schema
         db.rollback()
@@ -35,6 +48,11 @@ app.add_middleware(
 app.include_router(admin_auth.router, prefix="/api/v1")
 app.include_router(admin_sites.router, prefix="/api/v1")
 app.include_router(admin_catalog.router, prefix="/api/v1")
+app.include_router(admin_dicts.router, prefix="/api/v1")
+app.include_router(admin_roles.router, prefix="/api/v1")
+app.include_router(admin_admins.router, prefix="/api/v1")
+app.include_router(admin_members.router, prefix="/api/v1")
+app.include_router(admin_orders.router, prefix="/api/v1")
 app.include_router(site_auth.router, prefix="/api/v1")
 app.include_router(commerce.router, prefix="/api/v1")
 

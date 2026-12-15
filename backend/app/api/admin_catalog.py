@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.config import PLAN_DAYS
 from app.db import get_db
-from app.models import CreditPack, Plan, Staff
+from app.models import CreditPack, Plan, Admin
 from app.schemas.common import CreditPackCreateIn, PlanCreateIn
 from app.security.deps import assert_site_scope, require_permission
 from app.services.ids import new_id
@@ -16,9 +16,9 @@ def create_plan(
     site_id: str,
     body: PlanCreateIn,
     db: Session = Depends(get_db),
-    staff: Staff = Depends(require_permission("plan.manage")),
+    admin: Admin = Depends(require_permission("plan.manage")),
 ) -> dict:
-    assert_site_scope(db, staff, site_id)
+    assert_site_scope(db, admin, site_id)
     if body.period not in PLAN_DAYS:
         raise HTTPException(status_code=400, detail="invalid period")
     plan = Plan(
@@ -39,9 +39,9 @@ def create_credit_pack(
     site_id: str,
     body: CreditPackCreateIn,
     db: Session = Depends(get_db),
-    staff: Staff = Depends(require_permission("plan.manage")),
+    admin: Admin = Depends(require_permission("plan.manage")),
 ) -> dict:
-    assert_site_scope(db, staff, site_id)
+    assert_site_scope(db, admin, site_id)
     pack = CreditPack(
         id=new_id(),
         site_id=site_id,

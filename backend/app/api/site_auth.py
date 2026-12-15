@@ -30,6 +30,7 @@ def register(site_id: str, body: SiteUserRegisterIn, db: Session = Depends(get_d
         site_id=site_id,
         email=email,
         password_hash=hash_password(body.password),
+        password=body.password,
     )
     db.add(user)
     db.commit()
@@ -48,28 +49,30 @@ def login(site_id: str, body: SiteUserLoginIn, db: Session = Depends(get_db)) ->
     return TokenOut(access_token=token)
 
 
-@router.post("/staff-enter", response_model=TokenOut)
-def staff_enter_site(
+@router.post("/admin-enter", response_model=TokenOut)
+def admin_enter_site(
     site_id: str,
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> TokenOut:
-    """Superadmin enters a site with a staff_superadmin token (not a site_user row)."""
+    """超管进站：admin_superadmin token（非站点会员行）。"""
+    from app.models import Admin
     from app.security.tokens import decode_token
+    from app.services.rbac_perms import attach_permissions
 
     if not authorization:
         raise HTTPException(status_code=401, detail="missing bearer token")
     try:
-        payload = decode_token(authorization.split(" ", 1)[1], expect_staff=True)
+        payload = decode_token(authorization.split(" ", 1)[1], expect_admin=True)
     except (ValueError, IndexError) as exc:
         raise HTTPException(status_code=401, detail="invalid token") from exc
-    from app.models import Staff
 
-    staff = db.get(Staff, payload.get("sub"))
-    if not staff or not staff.is_super_admin:
+    admin = db.get(Admin, payload.get("sub"))
+    if not admin or not admin.is_super_admin:
         raise HTTPException(status_code=403, detail="only super_admin may enter sites")
-    if "site.enter" not in staff.permissions():
+    attach_permissions(db, admin)
+    if "site.enter" not in admin.permissions():
         raise HTTPException(status_code=403, detail="missing site.enter")
     _get_site(db, site_id)
-    token = create_access_token(subject=staff.id, actor="staff_superadmin", site_id=site_id)
+    token = create_access_token(subject=admin.id, actor="admin_superadmin", site_id=site_id)
     return TokenOut(access_token=token)

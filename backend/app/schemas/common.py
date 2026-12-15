@@ -6,7 +6,7 @@ class TokenOut(BaseModel):
     token_type: str = "bearer"
 
 
-class StaffLoginIn(BaseModel):
+class AdminLoginIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
 
@@ -24,22 +24,19 @@ class SiteUserLoginIn(BaseModel):
 class SiteCreateIn(BaseModel):
     slug: str = Field(min_length=2, max_length=64)
     name: str
-    app_type: str = "tool"
+    description: str = ""
+    category: str = "tool"  # 字典 site_category
 
 
 class SiteOut(BaseModel):
     id: str
     slug: str
     name: str
-    app_type: str
+    description: str = ""
+    category: str
     status: str
 
     model_config = {"from_attributes": True}
-
-
-class DomainBindIn(BaseModel):
-    host: str
-    is_primary: bool = True
 
 
 class PlanCreateIn(BaseModel):
@@ -61,7 +58,7 @@ class OrderCreateIn(BaseModel):
     sku_id: str
 
 
-class MeStaffOut(BaseModel):
+class MeAdminOut(BaseModel):
     id: str
     email: str
     role: str

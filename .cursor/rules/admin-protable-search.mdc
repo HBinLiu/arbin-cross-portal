@@ -1,0 +1,33 @@
+---
+description: 管理后台 ProTable 搜索区布局约定（一行三条件）
+alwaysApply: false
+globs:
+  - frontend/admin/src/pages/**/*
+---
+
+# Admin ProTable 搜索约定
+
+名称：**一行三条件**（QueryFilter：三条件 + 查询/重置同一行）。
+
+## 默认写法
+
+列表页 `ProTable` 的 `search` 固定：
+
+```tsx
+search={{
+  span: 6,              // 24 栅格：3 条件 + 操作区各占 6
+  labelWidth: 'auto',
+  collapsed: false,     // 不折叠，避免条件被藏起
+  collapseRender: false // 无「展开/收起」
+}}
+```
+
+## 原因
+
+- 操作按钮（查询/重置）也占一列；`span: 8` 时一行只能露出 2 个条件，第 3 个会被当成折叠项
+- 常见筛选 ≤ 3 个时用本约定，不必再提供展开
+
+## 注意
+
+- 搜索字段不要与表格列重复（如「邮箱」列开搜索即可，勿再加「邮箱搜索」）
+- 筛选项超过 3 个时：仍优先 `span: 6`；若必须折行，可再讨论是否恢复折叠，默认仍 `collapsed: false`

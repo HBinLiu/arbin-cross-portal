@@ -23,7 +23,7 @@ docs/                    规格、ADR、手册
 - 后端：`backend/` — Python 3.12 + FastAPI + SQLAlchemy 2
 - 管理后台：`frontend/admin/` — Ant Design Pro
 - 站点：Astro 公开壳 + Next 工具台；CMS Payload
-- 账号：各站独立邮箱；平台 staff 与会员分离；超管可进站
+- 账号：各站独立邮箱；中台 admin 与会员分离；超管可进站
 - 支付：一期 FakeProvider；PSP 暂不定
 - 部署：本机 Nginx/Postgres/Redis + 应用 Compose
 

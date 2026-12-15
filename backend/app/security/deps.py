@@ -2,8 +2,9 @@ from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Staff, StaffSiteScope, SiteUser
+from app.models import Admin, AdminSiteScope, SiteUser
 from app.security.tokens import decode_token
+from app.services.rbac_perms import attach_permissions
 
 
 def _bearer(authorization: str | None) -> str:
@@ -12,38 +13,38 @@ def _bearer(authorization: str | None) -> str:
     return authorization.split(" ", 1)[1].strip()
 
 
-def get_current_staff(
+def get_current_admin(
     authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
-) -> Staff:
+) -> Admin:
     token = _bearer(authorization)
     try:
-        payload = decode_token(token, expect_staff=True)
+        payload = decode_token(token, expect_admin=True)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail="invalid token") from exc
-    if payload.get("actor") not in {"staff", "staff_superadmin"}:
-        raise HTTPException(status_code=401, detail="not a staff token")
-    staff = db.get(Staff, payload["sub"])
-    if not staff or staff.status != "active":
-        raise HTTPException(status_code=401, detail="staff not found")
-    return staff
+    if payload.get("actor") not in {"admin", "admin_superadmin"}:
+        raise HTTPException(status_code=401, detail="not an admin token")
+    admin = db.get(Admin, payload["sub"])
+    if not admin or admin.status != "active":
+        raise HTTPException(status_code=401, detail="admin not found")
+    return attach_permissions(db, admin)
 
 
 def require_permission(code: str):
-    def _inner(staff: Staff = Depends(get_current_staff)) -> Staff:
-        if code not in staff.permissions():
+    def _inner(admin: Admin = Depends(get_current_admin)) -> Admin:
+        if code not in admin.permissions():
             raise HTTPException(status_code=403, detail=f"missing permission: {code}")
-        return staff
+        return admin
 
     return _inner
 
 
-def assert_site_scope(db: Session, staff: Staff, site_id: str) -> None:
-    if staff.is_super_admin:
+def assert_site_scope(db: Session, admin: Admin, site_id: str) -> None:
+    if admin.is_super_admin:
         return
     scoped = (
-        db.query(StaffSiteScope)
-        .filter(StaffSiteScope.staff_id == staff.id, StaffSiteScope.site_id == site_id)
+        db.query(AdminSiteScope)
+        .filter(AdminSiteScope.admin_id == admin.id, AdminSiteScope.site_id == site_id)
         .first()
     )
     if not scoped:
@@ -57,14 +58,13 @@ def get_current_site_user(
 ) -> SiteUser:
     token = _bearer(authorization)
     try:
-        payload = decode_token(token, expect_staff=False)
+        payload = decode_token(token, expect_admin=False)
     except ValueError:
-        # Superadmin site-enter uses staff secret but actor staff_superadmin — handled separately if needed
         try:
-            payload = decode_token(token, expect_staff=True)
+            payload = decode_token(token, expect_admin=True)
         except ValueError as exc:
             raise HTTPException(status_code=401, detail="invalid token") from exc
-        if payload.get("actor") != "staff_superadmin":
+        if payload.get("actor") != "admin_superadmin":
             raise HTTPException(status_code=401, detail="invalid token")
         raise HTTPException(
             status_code=403,

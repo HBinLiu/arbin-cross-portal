@@ -1,14 +1,14 @@
 from datetime import datetime
-from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db import Base
+from app.db import Base, table_name
+from app.models.mixins import TimestampMixin
 
 
-class Plan(Base):
-    __tablename__ = "plans"
+class Plan(TimestampMixin, Base):
+    __tablename__ = table_name("plans")
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -20,8 +20,8 @@ class Plan(Base):
     entitlements_json: Mapped[str] = mapped_column(Text, default="[]")
 
 
-class CreditPack(Base):
-    __tablename__ = "credit_packs"
+class CreditPack(TimestampMixin, Base):
+    __tablename__ = table_name("credit_packs")
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -32,8 +32,8 @@ class CreditPack(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
-class Subscription(Base):
-    __tablename__ = "subscriptions"
+class Subscription(TimestampMixin, Base):
+    __tablename__ = table_name("subscriptions")
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -45,9 +45,9 @@ class Subscription(Base):
     # No auto-renew fields by design.
 
 
-class Wallet(Base):
-    __tablename__ = "wallets"
-    __table_args__ = (UniqueConstraint("site_id", "user_id", name="uq_wallet_site_user"),)
+class Wallet(TimestampMixin, Base):
+    __tablename__ = table_name("wallets")
+    __table_args__ = (UniqueConstraint("site_id", "user_id", name="uq_con_wallet_site_user"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -55,9 +55,9 @@ class Wallet(Base):
     balance: Mapped[int] = mapped_column(Integer, default=0)
 
 
-class CreditLedger(Base):
-    __tablename__ = "credit_ledger"
-    __table_args__ = (UniqueConstraint("site_id", "idempotency_key", name="uq_ledger_idem"),)
+class CreditLedger(TimestampMixin, Base):
+    __tablename__ = table_name("credit_ledger")
+    __table_args__ = (UniqueConstraint("site_id", "idempotency_key", name="uq_con_ledger_idem"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -65,11 +65,10 @@ class CreditLedger(Base):
     delta: Mapped[int] = mapped_column(Integer)
     reason: Mapped[str] = mapped_column(String(64))
     idempotency_key: Mapped[str] = mapped_column(String(128))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-class Order(Base):
-    __tablename__ = "orders"
+class Order(TimestampMixin, Base):
+    __tablename__ = table_name("orders")
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     site_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -80,12 +79,11 @@ class Order(Base):
     currency: Mapped[str] = mapped_column(String(8), default="CNY")
     status: Mapped[str] = mapped_column(String(32), default="pending_payment")
     # pending_payment|paid|fulfilled|cancelled|refunded
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-class Payment(Base):
-    __tablename__ = "payments"
-    __table_args__ = (UniqueConstraint("provider", "provider_ref", name="uq_provider_ref"),)
+class Payment(TimestampMixin, Base):
+    __tablename__ = table_name("payments")
+    __table_args__ = (UniqueConstraint("provider", "provider_ref", name="uq_con_provider_ref"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     order_id: Mapped[str] = mapped_column(String(36), index=True)
@@ -95,4 +93,3 @@ class Payment(Base):
     status: Mapped[str] = mapped_column(String(32), default="created")
     amount_cents: Mapped[int] = mapped_column(Integer)
     raw_payload: Mapped[str] = mapped_column(Text, default="{}")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

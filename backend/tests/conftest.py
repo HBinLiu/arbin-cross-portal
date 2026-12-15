@@ -4,9 +4,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.bootstrap import ensure_seed_dicts, ensure_seed_roles
 from app.db import Base, get_db
 from app.main import app
-from app.models import Staff
+from app.models import Admin
 from app.security.passwords import hash_password
 from app.services.ids import new_id
 
@@ -22,14 +23,17 @@ def db_session():
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     session = TestingSession()
     session.add(
-        Staff(
+        Admin(
             id=new_id(),
             email="admin@example.com",
             password_hash=hash_password("change-me-now"),
+            password="change-me-now",
             role="super_admin",
         )
     )
     session.commit()
+    ensure_seed_roles(session)
+    ensure_seed_dicts(session)
     try:
         yield session
     finally:

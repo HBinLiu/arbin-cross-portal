@@ -1,0 +1,46 @@
+/* 侧栏底部头像行：贴底、收紧间距（勿改 collapsed-button，分割线折叠钮会坏） */
+.ant-pro-sider-actions {
+  width: 100%;
+  padding: 8px 12px !important;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(5, 5, 5, 0.06);
+}
+
+.ant-pro-sider-actions-avatar {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  margin: 0 !important;
+}
+
+.ant-pro-sider-actions-avatar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.siderAccount {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.siderAccount:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.ant-pro-sider-collapsed .ant-pro-sider-actions {
+  padding: 8px !important;
+  display: flex;
+  justify-content: center;
+}
+
+.ant-pro-sider-collapsed .siderAccount {
+  width: auto;
+  padding: 4px;
+  justify-content: center;
+}
