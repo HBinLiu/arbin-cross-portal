@@ -4,8 +4,7 @@
 
 - `backend/` — FastAPI 中台（仅 Python 后端）
 - `frontend/admin/` — Ant Design Pro 统一管理后台
-- `frontend/site-apps/` — 站群前端；按工具类型分子目录
-- `frontend/site-apps/example/` — 示范站（Astro `web/` + Next `app/`）
+- `frontend/site-apps/` — 站群前端；按工具类型分子目录（Astro `web/` + Next `app/`）
 - `frontend/payload/` — Payload CMS
 - `packages/commerce-sdk/` — 站点调用后端的 TS SDK
 - `docs/` — 规格 / ADR（**正文中文**）

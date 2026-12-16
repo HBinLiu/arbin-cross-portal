@@ -5,13 +5,20 @@
   "scripts": {
     "start:api": "bash scripts/start-api.sh",
     "start:admin": "bash scripts/start-admin.sh",
-    "dev:site-web": "pnpm --filter @arbin/sites-example-web dev",
-    "dev:site-app": "pnpm --filter @arbin/sites-example-app dev",
+    "start:sites": "bash scripts/start-site.sh all",
+    "start:site-apps": "bash scripts/start-site.sh all app",
+    "start:site-webs": "bash scripts/start-site.sh all web",
+    "dev:humanizer": "pnpm --filter @arbin/sites-humanizer-app dev",
+    "dev:detector": "pnpm --filter @arbin/sites-detector-app dev",
+    "dev:tone-shift": "pnpm --filter @arbin/sites-tone-shift-app dev",
+    "dev:summarizer": "pnpm --filter @arbin/sites-summarizer-app dev",
+    "dev:seo-meta": "pnpm --filter @arbin/sites-seo-meta-app dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:api": "cd backend && PYTHONPATH=. .venv/bin/pytest -q",
-    "openapi:fetch": "curl -sf http://127.0.0.1:8000/openapi.json -o backend/openapi.json"
+    "openapi:fetch": "curl -sf http://127.0.0.1:8000/openapi.json -o backend/openapi.json",
+    "generate:site-landings": "node --experimental-strip-types scripts/generate-site-landings.ts"
   },
   "devDependencies": {
     "turbo": "^2.3.3",

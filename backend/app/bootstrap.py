@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import Admin, DictItem, DictType, Role, RolePermission
+from app.models import Admin, DictItem, DictType, Role, RolePermission, Site
 from app.models.permissions import (
     SEED_ROLE_META,
     SEED_ROLE_PERMISSIONS,
@@ -19,7 +19,6 @@ _SEED_DICTS: list[tuple[str, str, str, list[tuple[str, str, int]]]] = [
         "站点分类",
         [
             ("tool", "工具站", 10),
-            ("example", "示范站", 20),
         ],
     ),
 ]
@@ -113,4 +112,32 @@ def ensure_seed_dicts(db: Session) -> None:
                     sort=sort,
                 )
             )
+    db.commit()
+
+
+_TOOL_DEMO_SITES: list[tuple[str, str, str]] = [
+    ("humanizer", "PlainlyWrite", "AI text humanizer"),
+    ("detector", "SignalCheck", "Light AI-writing detector"),
+    ("tone-shift", "ToneShift", "Tone conversion tool"),
+    ("summarizer", "Briefly", "Long-text summarizer"),
+    ("seo-meta", "MetaSpark", "SEO title and meta generator"),
+]
+
+
+def ensure_tool_demo_sites(db: Session) -> None:
+    """幂等：为首批轻量工具站创建 site 行（slug 固定，便于本地 .env）。"""
+    for slug, name, description in _TOOL_DEMO_SITES:
+        if db.query(Site).filter(Site.slug == slug).first():
+            continue
+        db.add(
+            Site(
+                id=new_id(),
+                slug=slug,
+                name=name,
+                description=description,
+                category="tool",
+                status="active",
+                allow_credits_without_sub=True,
+            )
+        )
     db.commit()

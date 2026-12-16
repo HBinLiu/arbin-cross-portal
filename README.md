@@ -9,11 +9,10 @@ backend/                 Python 中台 API（FastAPI）——单独后端
 frontend/
   admin/                 统一管理后台（Ant Design Pro）
   payload/               Payload CMS
-  site-apps/             站群前端（按工具类型分子目录）
-    example/             示范工具站
-      web/               Astro 公开壳
-      app/               Next 会员工具台
+  site-apps/             站群前端（按工具类型：humanizer / detector / …）
 packages/commerce-sdk/   站点调用后端的 TS SDK
+packages/site-tool-ui/   轻量工具页共用 UI
+packages/site-tool-next/ 轻量工具台共用 Next 壳
 deploy/                  Compose / Nginx 样例
 docs/                    规格、ADR、手册
 ```

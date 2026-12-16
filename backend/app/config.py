@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     payment_provider: str = "fake"
     cors_origins: str = "http://localhost:8001,http://localhost:4321,http://localhost:3000"
 
+    # Light AI tools — fake by default (no external calls)
+    llm_provider: str = "fake"  # fake | openai
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o-mini"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

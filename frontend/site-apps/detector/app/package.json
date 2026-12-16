@@ -1,0 +1,14 @@
+{
+  "name": "@arbin/sites-detector-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../../../../packages/site-tool-next/scripts/run-site.mjs detector 3012",
+    "build": "echo ok",
+    "lint": "echo ok",
+    "test": "echo ok"
+  },
+  "dependencies": {
+    "@arbin/site-tool-next": "workspace:*"
+  }
+}

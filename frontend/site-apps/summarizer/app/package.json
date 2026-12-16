@@ -1,0 +1,14 @@
+{
+  "name": "@arbin/sites-summarizer-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../../../../packages/site-tool-next/scripts/run-site.mjs summarizer 3014",
+    "build": "echo ok",
+    "lint": "echo ok",
+    "test": "echo ok"
+  },
+  "dependencies": {
+    "@arbin/site-tool-next": "workspace:*"
+  }
+}

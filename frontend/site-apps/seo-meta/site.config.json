@@ -1,0 +1,7 @@
+{
+  "toolId": "seo_meta",
+  "brand": "MetaSpark",
+  "webPort": 4315,
+  "appPort": 3015,
+  "appPath": "/app"
+}

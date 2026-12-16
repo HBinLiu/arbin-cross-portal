@@ -13,9 +13,16 @@ from app.api import (
     admin_sites,
     admin_admins,
     commerce,
+    public_sites,
     site_auth,
+    site_tools,
 )
-from app.bootstrap import ensure_bootstrap_superadmin, ensure_seed_dicts, ensure_seed_roles
+from app.bootstrap import (
+    ensure_bootstrap_superadmin,
+    ensure_seed_dicts,
+    ensure_seed_roles,
+    ensure_tool_demo_sites,
+)
 from app.config import get_settings
 from app.db import SessionLocal
 
@@ -27,6 +34,7 @@ async def lifespan(_app: FastAPI):
         ensure_bootstrap_superadmin(db)
         ensure_seed_roles(db)
         ensure_seed_dicts(db)
+        ensure_tool_demo_sites(db)
     except Exception:
         # DB may be unavailable at import/test time; ignore — migrations handle schema
         db.rollback()
@@ -53,8 +61,10 @@ app.include_router(admin_roles.router, prefix="/api/v1")
 app.include_router(admin_admins.router, prefix="/api/v1")
 app.include_router(admin_members.router, prefix="/api/v1")
 app.include_router(admin_orders.router, prefix="/api/v1")
+app.include_router(public_sites.router, prefix="/api/v1")
 app.include_router(site_auth.router, prefix="/api/v1")
 app.include_router(commerce.router, prefix="/api/v1")
+app.include_router(site_tools.router, prefix="/api/v1")
 
 
 @app.get("/health")

@@ -10,6 +10,8 @@
 | `ADMIN_SESSION_SECRET` / `SITE_SESSION_SECRET` | 中台 admin 与站点会员 JWT 密钥（分开） |
 | `BOOTSTRAP_SUPERADMIN_*` | API 启动时若不存在则种子超管 |
 | `PAYMENT_PROVIDER` | 在选定 PSP 前固定为 `fake` |
+| `LLM_PROVIDER` | 轻量工具：`fake`（默认）或 `openai` |
+| `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` | `openai` 时的兼容 API 配置 |
 | `API_PORT` | API 监听端口（启动脚本，默认绑 127.0.0.1） |
 | `ADMIN_PORT` | 管理后台开发服端口（默认 8001） |
 | `CORS_ORIGINS` | 管理后台与各站前端来源 |

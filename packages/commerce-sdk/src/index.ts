@@ -6,6 +6,19 @@ export type CommerceClientOptions = {
   getAccessToken?: () => string | null | undefined;
 };
 
+export type ToolId = "humanizer" | "detector" | "tone_shift" | "summarizer" | "seo_meta";
+
+export type ToolRunResult = {
+  tool: string;
+  credits_charged: number;
+  quoted_credits: number;
+  pricing_reason: string;
+  balance: number;
+  provider: string;
+  idempotency_key: string;
+  result: Record<string, unknown>;
+};
+
 async function request<T>(
   opts: CommerceClientOptions,
   path: string,
@@ -65,6 +78,28 @@ export function createCommerceClient(opts: CommerceClientOptions) {
     },
     wallet() {
       return request<{ balance: number }>(opts, `/api/v1/sites/${opts.siteId}/me/wallet`);
+    },
+    listTools() {
+      return request<{ tools: Array<Record<string, unknown>> }>(
+        opts,
+        `/api/v1/sites/${opts.siteId}/tools`,
+      );
+    },
+    quoteTool(tool: ToolId, text: string) {
+      return request<{ tool: string; credits: number; reason: string }>(
+        opts,
+        `/api/v1/sites/${opts.siteId}/tools/${tool}/quote`,
+        { method: "POST", body: JSON.stringify({ text }) },
+      );
+    },
+    runTool(
+      tool: ToolId,
+      body: { text: string; options?: Record<string, unknown>; idempotency_key?: string },
+    ) {
+      return request<ToolRunResult>(opts, `/api/v1/sites/${opts.siteId}/tools/${tool}/run`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
     },
   };
 }

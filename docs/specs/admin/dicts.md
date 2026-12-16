@@ -22,7 +22,7 @@
 - 表单选项：`GET /api/v1/admin/dicts/{code}/options` → `{ label, value }[]`（仅 `status=active`）
 - 维护：超管（`dict.manage`）可增改类型与项；下线用 `status=disabled`，**不提供物理删除**（避免业务字段已存 `value` 后出现孤儿引用）
 - 类型 `code`、项 `value` 创建后不可改；可改名称 / 标签 / 排序 / 说明 / 状态
-- 启动种子：若不存在则写入 `site_category`（`tool` / `example`）
+- 启动种子：若不存在则写入 `site_category`（`tool`）
 
 ## 约定
 
