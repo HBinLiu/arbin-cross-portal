@@ -4,10 +4,13 @@ node_modules/
 dist/
 build/
 .next/
+.next-*/
+.astro/
 .turbo/
 .umi/
 .src/.umi/
 .swc/
+*.tsbuildinfo
 
 # python
 .venv/
@@ -41,5 +44,5 @@ data/
 uploads/
 
 # generated
-apps/control-api/openapi.json
+backend/openapi.json
 packages/commerce-sdk/src/generated/
