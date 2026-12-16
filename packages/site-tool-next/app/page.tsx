@@ -1,57 +1,129 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ToolWorkbench, SITE_TOOL_CONFIGS } from "@arbin/site-tool-ui";
+import { useEffect, useMemo, useState } from "react";
+import {
+  resolveSiteByHost,
+  resolveSiteBySlug,
+  type ResolvedSite,
+} from "@arbin/commerce-sdk";
+import {
+  PageLoader,
+  SITE_TOOL_CONFIGS,
+  ToolWorkbench,
+  type SiteToolConfig,
+} from "@arbin/site-tool-ui";
+
+function mergeConfig(base: SiteToolConfig, site: ResolvedSite): SiteToolConfig {
+  const brand = site.brand;
+  const theme = { ...base.theme, ...(brand.theme || {}) };
+  const tagline =
+    (brand.copy?.tagline as { en?: string; zh?: string } | undefined) || base.tagline;
+  const description =
+    (brand.copy?.description as { en?: string; zh?: string } | undefined) || base.description;
+  return {
+    ...base,
+    brand: brand.brand_name || base.brand,
+    tagline: {
+      en: tagline.en || base.tagline.en,
+      zh: tagline.zh || base.tagline.zh,
+    },
+    description: {
+      en: description.en || base.description.en,
+      zh: description.zh || base.description.zh,
+    },
+    theme: {
+      accent: theme.accent || base.theme.accent,
+      accentSoft: theme.accentSoft || base.theme.accentSoft,
+      ink: theme.ink || base.theme.ink,
+      muted: theme.muted || base.theme.muted,
+      surface: theme.surface || base.theme.surface,
+      canvas: theme.canvas || base.theme.canvas,
+      displayFont: theme.displayFont || base.theme.displayFont,
+      bodyFont: theme.bodyFont || base.theme.bodyFont,
+    },
+  };
+}
+
+function readQuerySlug(): string | null {
+  if (typeof window === "undefined") return null;
+  return new URLSearchParams(window.location.search).get("site_slug");
+}
 
 export default function Page() {
-  const toolKey = process.env.NEXT_PUBLIC_TOOL_ID || "humanizer";
-  const config = SITE_TOOL_CONFIGS[toolKey] || SITE_TOOL_CONFIGS.humanizer;
+  const envTool = process.env.NEXT_PUBLIC_TOOL_ID || "humanizer";
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
-  const configuredId = process.env.NEXT_PUBLIC_SITE_ID || "";
-  const siteSlug = process.env.NEXT_PUBLIC_SITE_SLUG || toolKey.replaceAll("_", "-");
-  const marketingUrl = `http://127.0.0.1:${config.webPort}`;
+  const envHost = process.env.NEXT_PUBLIC_SITE_HOST || "";
+  const envSlug = process.env.NEXT_PUBLIC_SITE_SLUG || envTool.replaceAll("_", "-");
 
-  const [siteId, setSiteId] = useState(configuredId);
+  const [site, setSite] = useState<ResolvedSite | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (configuredId && configuredId !== "REPLACE_WITH_SITE_ID") {
-      setSiteId(configuredId);
-      return;
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const qSlug = readQuerySlug();
+        const headerHost =
+          typeof window !== "undefined"
+            ? sessionStorage.getItem("arbin_site_host") || ""
+            : "";
+        const browserHost =
+          typeof window !== "undefined" ? window.location.hostname : "";
+
+        const hostCandidate =
+          envHost.trim() ||
+          headerHost.trim() ||
+          (browserHost && browserHost !== "localhost" && browserHost !== "127.0.0.1"
+            ? browserHost
+            : "");
+
+        if (hostCandidate) {
+          const data = await resolveSiteByHost(baseUrl, hostCandidate);
+          if (!cancelled) setSite(data);
+          return;
+        }
+
+        const slug = qSlug || envSlug;
+        const data = await resolveSiteBySlug(baseUrl, slug);
+        if (!cancelled) setSite(data);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      }
     }
-    fetch(`${baseUrl}/api/v1/sites/by-slug/${siteSlug}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(await res.text());
-        return res.json();
-      })
-      .then((data: { id: string }) => setSiteId(data.id))
-      .catch((e: Error) => setError(e.message || String(e)));
-  }, [baseUrl, configuredId, siteSlug]);
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [baseUrl, envHost, envSlug]);
+
+  const toolKey = site?.tool_id || envTool;
+  const baseConfig = SITE_TOOL_CONFIGS[toolKey] || SITE_TOOL_CONFIGS.humanizer;
+  const config = useMemo(
+    () => (site ? mergeConfig(baseConfig, site) : baseConfig),
+    [baseConfig, site],
+  );
 
   if (error) {
     return (
-      <main style={{ padding: 48, fontFamily: "sans-serif" }}>
-        <h1>Site not ready</h1>
-        <p>
-          Could not resolve slug <code>{siteSlug}</code>.
-        </p>
-        <pre>{error}</pre>
-        <p>Start the API so demo sites are seeded, or set NEXT_PUBLIC_SITE_ID.</p>
-      </main>
-    );
-  }
-
-  if (!siteId || siteId === "REPLACE_WITH_SITE_ID") {
-    return (
-      <main style={{ padding: 48, fontFamily: "sans-serif" }}>
-        <p>
-          Resolving site <code>{siteSlug}</code>…
+      <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-3 p-8 font-sans">
+        <h1 className="text-xl font-semibold text-foreground">Site not ready</h1>
+        <p className="text-sm text-muted-foreground">Could not resolve site (Host / slug).</p>
+        <pre className="overflow-auto rounded-md border border-border bg-muted/40 p-3 text-xs">
+          {error}
+        </pre>
+        <p className="text-sm text-muted-foreground">
+          Use a bound domain, <code className="text-foreground">?site_slug=…</code>, or set{" "}
+          <code className="text-foreground">NEXT_PUBLIC_SITE_SLUG</code>.
         </p>
       </main>
     );
   }
 
-  return (
-    <ToolWorkbench config={config} baseUrl={baseUrl} siteId={siteId} marketingUrl={marketingUrl} />
-  );
+  if (!site) {
+    return <PageLoader />;
+  }
+
+  return <ToolWorkbench config={config} baseUrl={baseUrl} siteId={site.id} />;
 }

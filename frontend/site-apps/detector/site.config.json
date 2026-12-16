@@ -1,7 +1,5 @@
 {
   "toolId": "detector",
   "brand": "SignalCheck",
-  "webPort": 4312,
-  "appPort": 3012,
-  "appPath": "/app"
+  "port": 3012
 }

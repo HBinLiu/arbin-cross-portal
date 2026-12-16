@@ -1,15 +1,12 @@
 # SignalCheck (`detector`)
 
-轻量站：`detector`
-
-## 开发
+配置目录；运行时为共用 Next（`packages/site-tool-next`）。
 
 ```bash
-cp app/.env.example app/.env.local
-# 填入 NEXT_PUBLIC_SITE_ID（中台创建的站点 id）
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_HOST=detector.localhost
 
-pnpm --filter @arbin/sites-detector-app dev
-pnpm --filter @arbin/sites-detector-web dev
+pnpm dev:detector
 ```
 
-公开壳端口 `4312`，工具台 `3012`。
+本地端口 `3012`；经 `resolve?host=detector.localhost` 定站。

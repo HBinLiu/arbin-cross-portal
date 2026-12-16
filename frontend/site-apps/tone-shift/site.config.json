@@ -1,7 +1,5 @@
 {
   "toolId": "tone_shift",
   "brand": "ToneShift",
-  "webPort": 4313,
-  "appPort": 3013,
-  "appPath": "/app"
+  "port": 3013
 }

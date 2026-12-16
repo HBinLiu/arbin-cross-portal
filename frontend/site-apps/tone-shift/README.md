@@ -1,14 +1,12 @@
-# ToneShift (`tone-shift`)
+# ToneShift (`tone_shift`)
 
-轻量站：`tone_shift`
-
-## 开发
+配置目录；运行时为共用 Next（`packages/site-tool-next`）。
 
 ```bash
-cp app/.env.example app/.env.local
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_HOST=tone-shift.localhost
 
-pnpm --filter @arbin/sites-tone-shift-app dev
-pnpm --filter @arbin/sites-tone-shift-web dev
+pnpm dev:tone-shift
 ```
 
-公开壳端口 `4313`，工具台 `3013`。
+本地端口 `3013`；经 `resolve?host=tone-shift.localhost` 定站。

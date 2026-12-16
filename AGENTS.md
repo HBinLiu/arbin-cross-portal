@@ -4,15 +4,18 @@
 
 - `backend/` — FastAPI 中台（仅 Python 后端）
 - `frontend/admin/` — Ant Design Pro 统一管理后台
-- `frontend/site-apps/` — 站群前端；按工具类型分子目录（Astro `web/` + Next `app/`）
-- `frontend/payload/` — Payload CMS
+- `frontend/site-apps/` — 每工具配置（`site.config.json` / `.env`）；运行时在 `packages/site-tool-next`
+- `frontend/payload/` — Payload CMS（可运营内容）
 - `packages/commerce-sdk/` — 站点调用后端的 TS SDK
+- `packages/site-tool-next/` / `site-tool-ui/` — 共用 Next 壳与工具 UI
+
 - `docs/` — 规格 / ADR（**正文中文**）
 
 ## 编码前
 
 1. 阅读 `docs/overview.md` 以及相关的 `docs/specs/` 或 `docs/adr/`
-2. 遵守 `.cursor/rules/`
+2. 遵守 `.cursor/rules/`（工具站前端见 `site-frontend.mdc` / ADR 005）
+
 
 ## 硬性不变量
 

@@ -8,6 +8,51 @@ export type CommerceClientOptions = {
 
 export type ToolId = "humanizer" | "detector" | "tone_shift" | "summarizer" | "seo_meta";
 
+export type SiteBrand = {
+  brand_name: string;
+  logo_url: string;
+  favicon_url: string;
+  theme: Record<string, string>;
+  copy: Record<string, unknown>;
+  locale_default: string;
+};
+
+export type ResolvedSite = {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  tool_id: string;
+  status: string;
+  brand: SiteBrand;
+  locale_default: string;
+};
+
+export async function resolveSiteByHost(
+  baseUrl: string,
+  host: string,
+): Promise<ResolvedSite> {
+  const res = await fetch(
+    `${baseUrl}/api/v1/sites/resolve?host=${encodeURIComponent(host)}`,
+  );
+  if (!res.ok) {
+    throw new Error(`commerce ${res.status}: ${await res.text()}`);
+  }
+  return res.json() as Promise<ResolvedSite>;
+}
+
+/** 本地开发回退；路径为 `/sites/slug/{slug}`（非 by-slug） */
+export async function resolveSiteBySlug(
+  baseUrl: string,
+  slug: string,
+): Promise<ResolvedSite> {
+  const res = await fetch(`${baseUrl}/api/v1/sites/slug/${encodeURIComponent(slug)}`);
+  if (!res.ok) {
+    throw new Error(`commerce ${res.status}: ${await res.text()}`);
+  }
+  return res.json() as Promise<ResolvedSite>;
+}
+
 export type ToolRunResult = {
   tool: string;
   credits_charged: number;

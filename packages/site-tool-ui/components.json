@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@arbin/site-tool-ui/components",
+    "utils": "@arbin/site-tool-ui/lib/utils",
+    "ui": "@arbin/site-tool-ui/components/ui",
+    "lib": "@arbin/site-tool-ui/lib",
+    "hooks": "@arbin/site-tool-ui/hooks"
+  }
+}

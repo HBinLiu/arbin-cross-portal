@@ -10,9 +10,9 @@ globs:
 
 ## 表名前缀
 
-- 中台业务表：`con_*`（经 `app.db.table_name()`）
+- 中台业务表：`con_*`（经 `app.db.table_name()`）；表名用复数（如 `con_sites`、`con_site_brands`、`con_site_domains`）
 - 工具业务：`app_<tool>_*` 或独立 schema
-- CMS：独立 database，不与中台混前缀
+- CMS：独立 database，不与中台混前缀；集合建议 `cms_share_*` / `cms_<code>_*`（短码 ≤5，见多站品牌复制规划）
 
 ## 时间字段（强制）
 

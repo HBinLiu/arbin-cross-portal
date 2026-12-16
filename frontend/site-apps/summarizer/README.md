@@ -1,15 +1,12 @@
 # Briefly (`summarizer`)
 
-轻量站：`summarizer`
-
-## 开发
+配置目录；运行时为共用 Next（`packages/site-tool-next`）。
 
 ```bash
-cp app/.env.example app/.env.local
-# 填入 NEXT_PUBLIC_SITE_ID（中台创建的站点 id）
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_HOST=summarizer.localhost
 
-pnpm --filter @arbin/sites-summarizer-app dev
-pnpm --filter @arbin/sites-summarizer-web dev
+pnpm dev:summarizer
 ```
 
-公开壳端口 `4314`，工具台 `3014`。
+本地端口 `3014`；经 `resolve?host=summarizer.localhost` 定站。

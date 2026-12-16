@@ -125,19 +125,29 @@ _TOOL_DEMO_SITES: list[tuple[str, str, str]] = [
 
 
 def ensure_tool_demo_sites(db: Session) -> None:
-    """幂等：为首批轻量工具站创建 site 行（slug 固定，便于本地 .env）。"""
+    """幂等：为首批轻量工具站创建 site 行（slug 固定，便于本地 .env /sites/slug）。"""
+    from app.services.site_branding import upsert_brand
+    from app.services.site_host import tool_id_from_slug
+
     for slug, name, description in _TOOL_DEMO_SITES:
-        if db.query(Site).filter(Site.slug == slug).first():
-            continue
-        db.add(
-            Site(
+        site = db.query(Site).filter(Site.slug == slug).first()
+        tool_id = tool_id_from_slug(slug)
+        if site is None:
+            site = Site(
                 id=new_id(),
                 slug=slug,
                 name=name,
                 description=description,
                 category="tool",
+                tool_id=tool_id,
                 status="active",
                 allow_credits_without_sub=True,
             )
-        )
+            db.add(site)
+            db.flush()
+        else:
+            if not site.tool_id:
+                site.tool_id = tool_id
+            db.flush()
+        upsert_brand(db, site, brand_name=name)
     db.commit()

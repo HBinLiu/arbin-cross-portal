@@ -1,12 +1,11 @@
 ---
 description: 站群前端只经 commerce-sdk 访问会员/支付
-globs: frontend/site-apps/**
+globs: frontend/site-apps/**,packages/site-tool-*/**,packages/commerce-sdk/**
 alwaysApply: false
 ---
 
 # Site App 接入
 
-- 站群前端一律放在 `frontend/site-apps/<类型>/`
 - 会员、订单、积分只通过 `@arbin/commerce-sdk` → `backend/`
 - 禁止站点直连支付 PSP
-- Astro = 公开壳；Next `/app` = 会员工具台
+- 前端栈与目录见 `site-frontend` 规则与 ADR 005

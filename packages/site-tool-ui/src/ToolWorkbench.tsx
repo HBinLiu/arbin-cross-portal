@@ -2,8 +2,12 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createCommerceClient, type ToolId } from "@arbin/commerce-sdk";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Textarea } from "./components/ui/textarea";
 import type { SiteToolConfig } from "./configs";
 import { UI, detectLocale, setStoredLocale, t, type Locale } from "./locale";
+
 
 const TOKEN_KEY = "arbin_site_token";
 
@@ -202,22 +206,21 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
               <strong style={{ color: "var(--ink)" }}>{t(UI.authTitle, locale)}</strong>
               <p style={shell.authHint}>{t(UI.authHint, locale)}</p>
             </div>
-            <input
-              style={shell.input}
+            <Input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t(UI.email, locale)}
             />
-            <input
-              style={shell.input}
+            <Input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t(UI.password, locale)}
             />
-            <button type="button" style={shell.primaryBtn} onClick={onAuth}>
+            <Button type="button" onClick={onAuth}>
               {t(UI.continue, locale)}
-            </button>
+            </Button>
+
           </div>
         </section>
       ) : null}
@@ -270,23 +273,24 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
               </span>
             ) : null}
           </div>
-          <button type="button" style={shell.primaryBtn} disabled={busy || !text.trim()} onClick={onRun}>
+          <Button type="button" disabled={busy || !text.trim()} onClick={onRun}>
             {busy ? t(UI.working, locale) : t(config.ctaLabel, locale)}
-          </button>
+          </Button>
         </div>
 
         {config.samples.length ? (
           <div style={shell.samples}>
             <span style={shell.sampleLabel}>{t(UI.trySample, locale)}</span>
             {config.samples.map((s) => (
-              <button
+              <Button
                 key={s.label.en}
                 type="button"
-                style={shell.sampleChip}
+                variant="outline"
+                size="sm"
                 onClick={() => setText(t(s.text, locale))}
               >
                 {t(s.label, locale)}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -295,12 +299,12 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
           <section style={shell.panel}>
             <div style={shell.panelHead}>
               <h2 style={shell.panelTitle}>{t(UI.input, locale)}</h2>
-              <button type="button" style={shell.textBtn} onClick={() => setText("")} disabled={!text}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setText("")} disabled={!text}>
                 {t(UI.clear, locale)}
-              </button>
+              </Button>
             </div>
-            <textarea
-              style={shell.textarea}
+            <Textarea
+              className="min-h-[220px] resize-y"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={t(UI.placeholder, locale)}
@@ -309,9 +313,9 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
           <section style={shell.panel}>
             <div style={shell.panelHead}>
               <h2 style={shell.panelTitle}>{t(UI.result, locale)}</h2>
-              <button type="button" style={shell.textBtn} onClick={onCopy} disabled={!output}>
+              <Button type="button" variant="ghost" size="sm" onClick={onCopy} disabled={!output}>
                 {copied ? t(UI.copied, locale) : t(UI.copy, locale)}
-              </button>
+              </Button>
             </div>
             <div style={shell.resultBox}>
               {output ? (

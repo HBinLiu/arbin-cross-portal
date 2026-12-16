@@ -1,7 +1,5 @@
 {
   "toolId": "summarizer",
   "brand": "Briefly",
-  "webPort": 4314,
-  "appPort": 3014,
-  "appPath": "/app"
+  "port": 3014
 }

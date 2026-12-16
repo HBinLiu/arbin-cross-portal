@@ -1,15 +1,12 @@
 # PlainlyWrite (`humanizer`)
 
-轻量站：`humanizer`
-
-## 开发
+配置目录；运行时为共用 Next（`packages/site-tool-next`）。
 
 ```bash
-cp app/.env.example app/.env.local
-# 填入 NEXT_PUBLIC_SITE_ID（中台创建的站点 id）
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_HOST=humanizer.localhost
 
-pnpm --filter @arbin/sites-humanizer-app dev
-pnpm --filter @arbin/sites-humanizer-web dev
+pnpm dev:humanizer
 ```
 
-公开壳端口 `4311`，工具台 `3011`。
+本地端口 `3011`；经 `resolve?host=humanizer.localhost` 定站。

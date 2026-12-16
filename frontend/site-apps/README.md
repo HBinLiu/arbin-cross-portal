@@ -1,6 +1,6 @@
 # frontend/site-apps
 
-站群前端根目录。按 **工具类型** 分子文件夹。
+每 **工具类型** 一份配置目录（不是独立前端工程）。运行时是共用 Next：`packages/site-tool-next`。
 
 ```text
 frontend/site-apps/
@@ -11,14 +11,13 @@ frontend/site-apps/
   seo-meta/       # SEO Meta — MetaSpark（toolId: seo_meta）
 ```
 
-命名约定：目录 / 站点 slug 用 kebab-case；API `tool` id 用 snake_case（如 `tone_shift`、`seo_meta`）。
+每目录：
 
-每个类型：
+- `site.config.json` — `toolId` / 展示名 / 本地端口
+- `.env.example` → 复制为 `.env.local`（`NEXT_PUBLIC_SITE_SLUG`、API）
 
-- `web/` — Astro 公开壳
-- `app/` — 启动共用 Next 工具台（`@arbin/site-tool-next`）
-- `site.config.json` — toolId / 端口
+命名：目录 / slug = kebab-case；API `tool` id = snake_case。
 
-会员、积分、工具调用一律经 `@arbin/commerce-sdk` → `backend/`。
+启动：`./scripts/start-site.sh <tool|all>` 或 `pnpm start:sites`。
 
-详见 `docs/specs/tools/light-ai-tools.md`。
+会员、积分、工具调用一律经 `@arbin/commerce-sdk` → `backend/`。见 ADR 005 与 `docs/specs/tools/light-ai-tools.md`。

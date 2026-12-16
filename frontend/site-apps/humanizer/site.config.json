@@ -1,7 +1,5 @@
 {
   "toolId": "humanizer",
   "brand": "PlainlyWrite",
-  "webPort": 4311,
-  "appPort": 3011,
-  "appPath": "/app"
+  "port": 3011
 }

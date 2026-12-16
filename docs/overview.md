@@ -5,12 +5,13 @@
 `arbin-cross-portal` 是工具类站群的 **控制面（Control Plane / 统一中台）**：
 
 - 统一交易：套餐（月/季/年，**不自动续费**）、积分包、订单；平台统一商户收款，按 `site_id` 归因
-- 各站前台可插拔（Astro 公开壳 + Next 会员工具台）+ Headless CMS（Payload）
+- 各站前台可插拔：默认 **Next 主壳**（按 Host/`tool_id` 多租户）+ Headless CMS（Payload）；品牌主题在中台 `con_site_brands`
+
 - 统一管理后台（Ant Design Pro）：站点、价格、会员、订单等
 
 ## 这不是什么
 
-- 域名注册 / 绑定 / 证书管理（运维侧 Nginx/DNS 自行处理）
+- 域名向注册商购买 / 证书签发（运维侧 Nginx/DNS/certbot）；中台只做 **hostname ↔ site_id 登记** 与 Host 解析，不代购域名、不自动签证书
 - 每站独立支付/会员系统
 - 跨站会员 SSO / 统一会员账号
 - 自动续费 / 签约代扣

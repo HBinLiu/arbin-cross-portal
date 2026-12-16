@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -13,11 +17,33 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "plugins": [{ "name": "next" }],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ],
+      "@arbin/site-tool-ui/*": [
+        "../site-tool-ui/src/*"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", ".next", ".next-*"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-*/types/**/*.ts",
+    ".next-humanizer/types/**/*.ts",
+    ".next-seo_meta/types/**/*.ts",
+    ".next-summarizer/types/**/*.ts",
+    ".next-tone_shift/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-detector/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

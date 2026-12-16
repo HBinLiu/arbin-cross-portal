@@ -9,10 +9,11 @@ backend/                 Python 中台 API（FastAPI）——单独后端
 frontend/
   admin/                 统一管理后台（Ant Design Pro）
   payload/               Payload CMS
-  site-apps/             站群前端（按工具类型：humanizer / detector / …）
+  site-apps/             每工具配置（非独立前端工程）
 packages/commerce-sdk/   站点调用后端的 TS SDK
 packages/site-tool-ui/   轻量工具页共用 UI
-packages/site-tool-next/ 轻量工具台共用 Next 壳
+packages/site-tool-next/ 共用 Next 主壳（按 tool/Host 多租户）
+
 deploy/                  Compose / Nginx 样例
 docs/                    规格、ADR、手册
 ```
@@ -21,7 +22,8 @@ docs/                    规格、ADR、手册
 
 - 后端：`backend/` — Python 3.12 + FastAPI + SQLAlchemy 2
 - 管理后台：`frontend/admin/` — Ant Design Pro
-- 站点：Astro 公开壳 + Next 工具台；CMS Payload
+- 站点：Next 主壳 + Payload 内容；品牌在中台（见 ADR 005 / 004）
+
 - 账号：各站独立邮箱；中台 admin 与会员分离；超管可进站
 - 支付：一期 FakeProvider；PSP 暂不定
 - 部署：本机 Nginx/Postgres/Redis + 应用 Compose
@@ -37,8 +39,10 @@ pnpm install
 # 在 .env 中设置 APP_ENV=dev|prod，再分别启动：
 pnpm start:api      # scripts/start-api.sh → :8000
 pnpm start:admin    # scripts/start-admin.sh → :8001
+pnpm start:sites    # 共用 Next 主壳（按 tool 分端口）
 pnpm test:api
 ```
+
 
 ## 工程方法
 

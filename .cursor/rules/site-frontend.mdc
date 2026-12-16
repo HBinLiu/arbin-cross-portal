@@ -1,0 +1,40 @@
+---
+description: 工具站前端默认栈（Next 主壳 + Payload）与目录约定
+globs: frontend/site-apps/**,packages/site-tool-*/**,packages/commerce-sdk/**
+alwaysApply: false
+---
+
+# 站点前端约定（工具站）
+
+## 默认栈（强制）
+
+- **主壳**：Next.js App Router — `packages/site-tool-next` + UI `packages/site-tool-ui`
+- **UI**：**shadcn/ui + Tailwind v4**（组件在 `packages/site-tool-ui/src/components/ui`，主题 `src/styles/globals.css`；主壳 `app/globals.css` 引入）。新增组件：`pnpm dlx shadcn@latest add <name> -c packages/site-tool-next`
+- **不要**把 Ant Design 引进工具站前台（Admin 仍用 Ant Design Pro）
+- **可运营静态/营销内容**：Payload Headless（按 `site_id`）；Next 拉取渲染
+- **品牌主题**：中台 `con_site_brands`，经 `GET /sites/resolve`；**不要**把主色/Logo SoT 放进 Payload
+- **交易/会员**：只经 `@arbin/commerce-sdk` → FastAPI
+
+## 禁止（轻量工具站）
+
+- 为每个域名/站点再拆一份 Next 或 Astro 工程（`frontend/site-apps/*/app`、`*/web` 已废弃）
+- 用 Astro 实现登录下拉、账号中心、多步工具台主路径
+- 在站点前端写死 `site_id` 作为生产唯一解析方式（生产用 Host resolve）
+- 本地 slug 回退路径用 `/sites/slug/{slug}`（不用 `by-slug`）
+- 站点直连支付 PSP
+- 工具站前台引入 Ant Design / Pro 组件（与 Admin 栈隔离）
+
+
+
+
+## 目录
+
+- 共用运行时：`packages/site-tool-next`、`packages/site-tool-ui`、`packages/commerce-sdk`
+- 每工具仅配置：`frontend/site-apps/<kebab>/site.config.json` + `.env.example`
+- CMS：`frontend/payload/`（独立 database）
+
+决策背景见 `docs/adr/005-next-shell-payload-cms.md`。
+
+## 本地启动
+
+`./scripts/start-site.sh <tool|all>` → 直启 `@arbin/site-tool-next`（按 tool 分端口 / `NEXT_DIST_DIR`）。

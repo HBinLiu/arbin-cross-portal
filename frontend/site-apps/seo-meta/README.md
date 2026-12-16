@@ -1,15 +1,12 @@
-# MetaSpark (`seo-meta`)
+# MetaSpark (`seo_meta`)
 
-轻量站：`seo_meta`
-
-## 开发
+配置目录；运行时为共用 Next（`packages/site-tool-next`）。
 
 ```bash
-cp app/.env.example app/.env.local
-# 填入 NEXT_PUBLIC_SITE_ID（中台创建的站点 id）
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_HOST=seo-meta.localhost
 
-pnpm --filter @arbin/sites-seo-meta-app dev
-pnpm --filter @arbin/sites-seo-meta-web dev
+pnpm dev:seo-meta
 ```
 
-公开壳端口 `4315`，工具台 `3015`。
+本地端口 `3015`；经 `resolve?host=seo-meta.localhost` 定站。

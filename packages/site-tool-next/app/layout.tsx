@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { SITE_TOOL_CONFIGS } from "@arbin/site-tool-ui";
 
+import "./globals.css";
+
 const toolKey = process.env.NEXT_PUBLIC_TOOL_ID || "humanizer";
 const cfg = SITE_TOOL_CONFIGS[toolKey] || SITE_TOOL_CONFIGS.humanizer;
 
 export const metadata: Metadata = {
   title: cfg.brand,
-  description: cfg.tagline,
+  description: typeof cfg.tagline === "string" ? cfg.tagline : cfg.tagline.en,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -20,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body style={{ margin: 0 }}>{children}</body>
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

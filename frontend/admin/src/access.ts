@@ -7,6 +7,7 @@ export default function access(initialState: { currentUser?: AdminMe }) {
     canViewSites:
       has('site.update') || has('site.create') || has('order.read') || has('member.read'),
     canCreateSite: has('site.create'),
+    canUpdateSite: has('site.update'),
     canManagePlans: has('plan.manage'),
     canManageDicts: has('dict.manage'),
     canManageAdmins: has('admin.manage'),

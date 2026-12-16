@@ -14,8 +14,34 @@ export type Site = {
   name: string;
   description?: string;
   category: string;
+  tool_id?: string;
   status: string;
+  allow_credits_without_sub?: boolean;
 };
+
+export type SiteBrand = {
+  brand_name: string;
+  logo_url: string;
+  favicon_url: string;
+  theme: Record<string, string>;
+  copy: Record<string, unknown>;
+  locale_default: string;
+};
+
+export type SiteDomain = {
+  id: string;
+  host: string;
+  is_primary: boolean;
+  site_id: string;
+};
+
+export const TOOL_ID_OPTIONS = [
+  { label: 'humanizer', value: 'humanizer' },
+  { label: 'detector', value: 'detector' },
+  { label: 'tone_shift', value: 'tone_shift' },
+  { label: 'summarizer', value: 'summarizer' },
+  { label: 'seo_meta', value: 'seo_meta' },
+];
 
 export async function login(email: string, password: string) {
   return request<{ access_token: string }>('/api/v1/admin/login', {
@@ -37,8 +63,50 @@ export async function createSite(body: {
   name: string;
   description?: string;
   category?: string;
+  tool_id?: string;
+  hosts?: string[];
+  brand?: Partial<SiteBrand>;
+  allow_credits_without_sub?: boolean;
 }) {
   return request<Site>('/api/v1/admin/sites', { method: 'POST', data: body });
+}
+
+export async function cloneSite(
+  siteId: string,
+  body: {
+    slug: string;
+    name: string;
+    description?: string;
+    hosts?: string[];
+    brand?: Partial<SiteBrand>;
+  },
+) {
+  return request<Site>(`/api/v1/admin/sites/${siteId}/clone`, { method: 'POST', data: body });
+}
+
+export async function getSiteBrand(siteId: string) {
+  return request<SiteBrand>(`/api/v1/admin/sites/${siteId}/brand`, { method: 'GET' });
+}
+
+export async function updateSiteBrand(siteId: string, body: Partial<SiteBrand>) {
+  return request<SiteBrand>(`/api/v1/admin/sites/${siteId}/brand`, { method: 'PUT', data: body });
+}
+
+export async function listSiteDomains(siteId: string) {
+  return request<SiteDomain[]>(`/api/v1/admin/sites/${siteId}/domains`, { method: 'GET' });
+}
+
+export async function addSiteDomain(siteId: string, body: { host: string; is_primary?: boolean }) {
+  return request<SiteDomain>(`/api/v1/admin/sites/${siteId}/domains`, {
+    method: 'POST',
+    data: body,
+  });
+}
+
+export async function deleteSiteDomain(siteId: string, domainId: string) {
+  return request<{ ok: boolean }>(`/api/v1/admin/sites/${siteId}/domains/${domainId}`, {
+    method: 'DELETE',
+  });
 }
 
 export async function createPlan(

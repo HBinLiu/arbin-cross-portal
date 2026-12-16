@@ -6,26 +6,37 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(__dirname, "..");
-const toolId = process.argv[2] || "humanizer";
+const repoRoot = resolve(pkgRoot, "../..");
+
+/** CLI accepts kebab (tone-shift) or snake (tone_shift) */
+const raw = process.argv[2] || "humanizer";
+const kebab = raw.replace(/_/g, "-");
+const TOOL_IDS = {
+  humanizer: "humanizer",
+  detector: "detector",
+  "tone-shift": "tone_shift",
+  summarizer: "summarizer",
+  "seo-meta": "seo_meta",
+};
+const nextToolId = TOOL_IDS[kebab] || kebab.replace(/-/g, "_");
 const port = process.argv[3] || "3011";
 
-// Caller cwd is frontend/site-apps/<name>/app
-const siteEnv = resolve(process.cwd(), ".env.local");
-const env = {
-  ...process.env,
-  NEXT_PUBLIC_TOOL_ID: toolId,
-  PORT: String(port),
-  NEXT_DIST_DIR: `.next-${toolId}`,
-};
-
-if (existsSync(siteEnv)) {
-  for (const line of readFileSync(siteEnv, "utf8").split("\n")) {
+function loadEnvFile(path, into) {
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (m) env[m[1]] = m[2];
+    if (m) into[m[1]] = m[2];
   }
 }
 
-env.NEXT_PUBLIC_TOOL_ID = toolId;
+const env = { ...process.env };
+loadEnvFile(join(repoRoot, "frontend/site-apps", kebab, ".env.local"), env);
+loadEnvFile(join(pkgRoot, `.env.${kebab}.local`), env);
+loadEnvFile(join(pkgRoot, `.env.${nextToolId}.local`), env);
+
+env.NEXT_PUBLIC_TOOL_ID = nextToolId;
+env.PORT = String(port);
+env.NEXT_DIST_DIR = `.next-${nextToolId}`;
 
 const nextBin = join(pkgRoot, "node_modules", "next", "dist", "bin", "next");
 const bin = existsSync(nextBin) ? nextBin : "next";

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@arbin/site-tool-ui/globals.css";
+
+/* Scan shared UI package for class names */
+@source "../../site-tool-ui/src";

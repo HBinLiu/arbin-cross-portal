@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class TokenOut(BaseModel):
@@ -21,11 +21,40 @@ class SiteUserLoginIn(BaseModel):
     password: str = Field(min_length=6)
 
 
+class SiteBrandIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    brand_name: str | None = None
+    logo_url: str | None = None
+    favicon_url: str | None = None
+    theme: dict | None = None
+    # JSON 键仍为 copy；避免遮蔽 BaseModel.copy
+    copy_i18n: dict | None = Field(default=None, alias="copy")
+    locale_default: str | None = None  # en|zh|auto
+
+
 class SiteCreateIn(BaseModel):
     slug: str = Field(min_length=2, max_length=64)
     name: str
     description: str = ""
     category: str = "tool"  # 字典 site_category
+    tool_id: str = ""  # humanizer|detector|…
+    hosts: list[str] = []
+    brand: SiteBrandIn | None = None
+    allow_credits_without_sub: bool | None = None
+
+
+class SiteCloneIn(BaseModel):
+    slug: str = Field(min_length=2, max_length=64)
+    name: str
+    description: str = ""
+    hosts: list[str] = []
+    brand: SiteBrandIn | None = None
+
+
+class SiteDomainIn(BaseModel):
+    host: str
+    is_primary: bool = False
 
 
 class SiteOut(BaseModel):
@@ -34,7 +63,9 @@ class SiteOut(BaseModel):
     name: str
     description: str = ""
     category: str
+    tool_id: str = ""
     status: str
+    allow_credits_without_sub: bool = False
 
     model_config = {"from_attributes": True}
 
