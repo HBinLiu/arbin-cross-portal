@@ -10,7 +10,7 @@
 | 站点实例 | `con_sites` 一行：`site_id`、slug、name、`tool_id`、`category`、status |
 | 域名 | `con_site_domains`：`host` ↔ `site_id`（可多别名） |
 | 品牌 | `con_site_brands`：每站 1:1；Logo/主题/短文案 SoT 在中台，不在 Payload |
-| 前端壳 | 共用 Next（`packages/site-tool-next`）；Payload 管可运营长内容，不管品牌 SoT（ADR 005） |
+| 前端壳 | 共用 Next（`packages/site-tool-next`）；Payload 管可运营长内容，不管品牌 SoT（ADR 006） |
 
 `category` = 字典大类（如 `tool`）；`tool_id` = 具体工具。二者并存。
 

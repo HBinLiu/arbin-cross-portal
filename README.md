@@ -22,7 +22,7 @@ docs/                    规格、ADR、手册
 
 - 后端：`backend/` — Python 3.12 + FastAPI + SQLAlchemy 2
 - 管理后台：`frontend/admin/` — Ant Design Pro
-- 站点：Next 主壳 + Payload 内容；品牌在中台（见 ADR 005 / 004）
+- 站点：Next 主壳 + Payload 内容；品牌在中台（见 ADR 006 / 005）
 
 - 账号：各站独立邮箱；中台 admin 与会员分离；超管可进站
 - 支付：一期 FakeProvider；PSP 暂不定
@@ -46,4 +46,4 @@ pnpm test:api
 
 ## 工程方法
 
-SDD + 选择性 TDD；见 `docs/`、`AGENTS.md`、`.cursor/rules/`。
+**SDD（规格）+ Superpowers（执行）+ TDD**：产品真相在 `docs/specs` / ADR；会话跟 [obra/superpowers](https://github.com/obra/superpowers) skills。见 `AGENTS.md`、[ADR 001](docs/adr/001-superpowers.md)。

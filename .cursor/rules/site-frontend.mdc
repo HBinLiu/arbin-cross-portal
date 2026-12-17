@@ -33,7 +33,7 @@ alwaysApply: false
 - 每工具仅配置：`frontend/site-apps/<kebab>/site.config.json` + `.env.example`
 - CMS：`frontend/payload/`（独立 database）
 
-决策背景见 `docs/adr/005-next-shell-payload-cms.md`。
+决策背景见 `docs/adr/006-next-shell-payload-cms.md`。
 
 ## 本地启动
 

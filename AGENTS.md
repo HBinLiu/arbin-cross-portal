@@ -1,38 +1,81 @@
 # Agent 说明 — arbin-cross-portal
 
-## 目录
+默认开发流程：[obra/superpowers](https://github.com/obra/superpowers) skills（brainstorm → 设计过目 → writing-plans → TDD → review → finish）。产品真相在 `docs/specs` / `docs/adr`（**不用** `docs/superpowers/specs` 作 SoT）。流程权威见 [ADR 001](docs/adr/001-superpowers.md)。
 
-- `backend/` — FastAPI 中台（仅 Python 后端）
-- `frontend/admin/` — Ant Design Pro 统一管理后台
-- `frontend/site-apps/` — 每工具配置（`site.config.json` / `.env`）；运行时在 `packages/site-tool-next`
-- `frontend/payload/` — Payload CMS（可运营内容）
-- `packages/commerce-sdk/` — 站点调用后端的 TS SDK
-- `packages/site-tool-next/` / `site-tool-ui/` — 共用 Next 壳与工具 UI
+## Commands（优先参考）
 
-- `docs/` — 规格 / ADR（**正文中文**）
+```bash
+# 测试
+pnpm test:api
+cd backend && PYTHONPATH=. .venv/bin/pytest -q
+cd backend && PYTHONPATH=. .venv/bin/pytest -q tests/test_site_brand_domains.py
+cd backend && PYTHONPATH=. .venv/bin/pytest -q tests/test_site_isolation.py
 
-## 编码前
+# 迁移
+cd backend && PYTHONPATH=. .venv/bin/alembic upgrade head
 
-1. 阅读 `docs/overview.md` 以及相关的 `docs/specs/` 或 `docs/adr/`
-2. 遵守 `.cursor/rules/`（工具站前端见 `site-frontend.mdc` / ADR 005）
+# 本地进程
+pnpm start:api       # :8000
+pnpm start:admin     # :8001
+pnpm start:sites     # Next 主壳多端口
+pnpm dev:humanizer   # 单站示例
+```
 
+行为/API 改完前：跑与改动相关的 pytest（至少一条）；声称完成前勿跳过失败测试。
+
+## Workflow
+
+跟 Superpowers skills。本仓特例：
+
+1. 设计批准后写入/更新 **`docs/specs/**` 或 ADR**（design 草稿不能代替规格入库）  
+2. 实现默认 TDD（`/test-driven-development`）；琐碎文案/单行配置可跳过 brainstorm  
+3. 遵守 `platform-invariants`；不发明 overview 已声明不做的能力  
+
+Cursor：`/add-plugin superpowers`（或 Marketplace）。若 sessionStart 未自动注入 skills，手动 `/brainstorming` 等。
+
+## 目录与栈
+
+- `backend/` — FastAPI + SQLAlchemy + pytest  
+- `frontend/admin/` — Ant Design Pro  
+- `frontend/site-apps/` — 每工具配置；运行时 `packages/site-tool-next`（Next + shadcn/Tailwind）  
+- `frontend/payload/` — Payload CMS  
+- `packages/commerce-sdk/`、`site-tool-ui/`、`site-tool-next/`  
+- `docs/specs/`、`docs/adr/`、`.cursor/rules/`、`.cursor/plans/`  
+
+编码前读 `docs/overview.md` 与相关 spec/ADR；遵守 `.cursor/rules/`。
 
 ## 硬性不变量
 
-- 平台统一商户；订阅**不自动续费**
-- 平台库用 **`site_id` 逻辑隔离** — 禁止一站一库
-- 站点会员：邮箱登录，唯一约束 **`(site_id, email)`**，**不做跨站 SSO**
-- `admin` ≠ 站点 `users`；仅 **super_admin** 可 `site.enter`
-- 钱与权益只经 **`backend/`**；前端用 `commerce-sdk`
-- PSP 暂缓 — 仅 **FakePaymentProvider**
-- 新建表必须有 **`created_at` / `updated_at`**（默认 now；用 `TimestampMixin`）
+- 平台统一商户；订阅**不自动续费**  
+- 平台库 **`site_id` 逻辑隔离** — 禁止一站一库  
+- 站点会员：`(site_id, email)` 唯一；**无跨站 SSO**  
+- `admin` ≠ 站点 `users`；仅 **super_admin** 可 `site.enter`  
+- 钱与权益只经 `backend/`；前端用 `commerce-sdk`  
+- PSP 暂缓 — 仅 **FakePaymentProvider**  
+- 新建表必须有 `created_at` / `updated_at`（`TimestampMixin`）  
+- 履约对渠道支付单号幂等；查询用可信 `site_id`  
 
-## 工作流
+## Boundaries
 
-1. 行为变更先改 spec/ADR
-2. 金钱 / 隔离路径：先在 `backend/tests` 写 pytest
-3. 不发明 `docs/overview.md` 已声明不做的能力
+| | |
+|---|---|
+| **Always** | 行为变更落盘 spec/ADR；实现走 TDD；查询带可信 `site_id`；完成前跑相关测试 |
+| **Ask first** | 破坏性迁移、新增依赖、改 CI/部署、改 RBAC 模型、扩大需求范围 |
+| **Never** | 提交密钥/`.env`；发明 overview 已声明不做的能力；未要求时 force push / 改 git config；伪造或只信客户端 body 的 `site_id` |
+
+## 示例（site_id）
+
+```python
+# ✅ 会话或 Host resolve 得到的 site_id
+site_id = current_site.id
+
+# ❌ 信任请求体里的 site_id 做隔离
+site_id = body.site_id
+```
 
 ## Plans
 
-架构方案：[`.cursor/plans/站群中台架构.plan.md`](.cursor/plans/站群中台架构.plan.md)。规格在 `docs/specs/`。
+- 架构：[站群中台架构.plan.md](.cursor/plans/站群中台架构.plan.md)  
+- 规格：`docs/specs/`  
+- 流程定案：[ADR 001](docs/adr/001-superpowers.md)  
+

@@ -1,4 +1,4 @@
-# ADR 001 — 统一 Postgres + site_id 逻辑隔离
+# ADR 002 — 统一 Postgres + site_id 逻辑隔离
 
 ## 状态
 

@@ -28,3 +28,8 @@
 ## 管理后台权限粒度
 
 **站点范围 × 权限码（RBAC）**。一期不做字段级、不做站内行级 ACL。详见 `docs/specs/admin/rbac.md` 与架构 Plan §15。
+
+## 工程方法
+
+**SDD + Superpowers + TDD**：规格/ADR 为产品真相；会话跟 Superpowers skills，默认 TDD（琐碎可豁免）。见 `AGENTS.md`、[ADR 001](adr/001-superpowers.md)。
+

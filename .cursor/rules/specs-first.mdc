@@ -1,9 +1,0 @@
----
-description: 改 API 行为前先改规格与 OpenAPI
-globs: docs/specs/**,backend/openapi.yaml,backend/openapi.json
-alwaysApply: false
----
-
-# 规格优先
-
-行为变更顺序：`docs/specs/` 或 ADR → OpenAPI/Pydantic → 测试 → `backend/` 代码。

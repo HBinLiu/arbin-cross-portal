@@ -1,4 +1,4 @@
-# ADR 003 — Site App 与账号模型
+# ADR 004 — Site App 与账号模型
 
 ## 状态
 
@@ -10,7 +10,7 @@
 
 ## 决策
 
-- 站点应用：轻量工具站默认 **Next 主壳**（`packages/site-tool-next`）+ Payload 内容；交易经 commerce-sdk → FastAPI（前端栈详见 [ADR 005](005-next-shell-payload-cms.md)）
+- 站点应用：轻量工具站默认 **Next 主壳**（`packages/site-tool-next`）+ Payload 内容；交易经 commerce-sdk → FastAPI（前端栈详见 [ADR 006](006-next-shell-payload-cms.md)）
 - 会员：邮箱登录，唯一约束 `(site_id, email)`，**不做跨站 SSO**
 - 员工与会员分表；仅 `super_admin` 拥有 `site.enter`
 

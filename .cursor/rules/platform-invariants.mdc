@@ -12,3 +12,5 @@ alwaysApply: true
 - 交易只经 FastAPI（`backend/`）；前端使用 commerce-sdk
 - PSP 未定 — 仅 **FakePaymentProvider**；不要硬编码寻汇/TransferEasy
 - 新建表必须有 **`created_at` / `updated_at`**（默认 now；用 `TimestampMixin`）
+- 履约对渠道支付单号**幂等**
+- 查询带可信上下文中的 `site_id`（会话或 Host resolve）；**禁止**只信客户端 body 的 `site_id`

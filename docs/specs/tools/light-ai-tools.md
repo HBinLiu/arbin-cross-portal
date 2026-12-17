@@ -31,7 +31,7 @@
 - **UI**：shadcn/ui + Tailwind v4（组件在 `packages/site-tool-ui/src/components/ui`）；Admin 仍用 Ant Design Pro，两套不混用
 - 新增 shadcn 组件：`pnpm dlx shadcn@latest add <name> -c packages/site-tool-next`
 
-- **内容**：可运营页/导航/Blocks 走 Payload；Next 按 `site_id` 拉取（ADR 005）
+- **内容**：可运营页/导航/Blocks 走 Payload；Next 按 `site_id` 拉取（ADR 006）
 - **配置目录**：`frontend/site-apps/{humanizer,detector,tone-shift,summarizer,seo-meta}/`（kebab；tool id snake）— 仅 `site.config.json` + `.env*`
 - 中英文：`@arbin/site-tool-ui` 文案为 `{en,zh}`；默认语言按浏览器语言 / 常见中文时区推断，可手动切换并写入 `localStorage`（`arbin_locale`）
 - 站点解析：生产按 Host → `GET /api/v1/sites/resolve`；本地可用 `GET /api/v1/sites/slug/{slug}` / `?site_slug=`。外观来自 `con_site_brands`（见 [brand-and-domains](../sites/brand-and-domains.md)）

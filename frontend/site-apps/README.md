@@ -20,4 +20,4 @@ frontend/site-apps/
 
 启动：`./scripts/start-site.sh <tool|all>` 或 `pnpm start:sites`。
 
-会员、积分、工具调用一律经 `@arbin/commerce-sdk` → `backend/`。见 ADR 005 与 `docs/specs/tools/light-ai-tools.md`。
+会员、积分、工具调用一律经 `@arbin/commerce-sdk` → `backend/`。见 ADR 006 与 `docs/specs/tools/light-ai-tools.md`。

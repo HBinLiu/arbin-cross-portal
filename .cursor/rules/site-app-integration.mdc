@@ -8,4 +8,4 @@ alwaysApply: false
 
 - 会员、订单、积分只通过 `@arbin/commerce-sdk` → `backend/`
 - 禁止站点直连支付 PSP
-- 前端栈与目录见 `site-frontend` 规则与 ADR 005
+- 前端栈与目录见 `site-frontend` 规则与 ADR 006

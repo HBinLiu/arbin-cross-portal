@@ -1,4 +1,4 @@
-# ADR 004 — 站点品牌 SoT 与 Host 解析
+# ADR 005 — 站点品牌 SoT 与 Host 解析
 
 ## 状态
 
