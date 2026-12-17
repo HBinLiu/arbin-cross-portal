@@ -3,32 +3,46 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createCommerceClient, type ToolId } from "@arbin/commerce-sdk";
 import { Button } from "./components/ui/button";
-import { Input } from "./components/ui/input";
 import { Textarea } from "./components/ui/textarea";
 import type { SiteToolConfig } from "./configs";
-import { UI, detectLocale, setStoredLocale, t, type Locale } from "./locale";
-
+import { UI, detectLocale, t, type Locale } from "./locale";
+import { buildLoginHref } from "./shell/auth";
 
 const TOKEN_KEY = "arbin_site_token";
+
+/** True when a stored token can call the API. Otherwise ask the shell to sign the visitor in. */
+export function beginAuthenticatedRun(token: string | null, onRequireAuth: () => void): boolean {
+  if (token) return true;
+  onRequireAuth();
+  return false;
+}
+
+export function defaultRequireAuth() {
+  window.location.href = buildLoginHref("/tool");
+}
 
 export type ToolWorkbenchProps = {
   config: SiteToolConfig;
   baseUrl: string;
   siteId: string;
   marketingUrl?: string;
+  onRequireAuth?: () => void;
 };
 
-export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWorkbenchProps) {
+export function ToolWorkbench({
+  config,
+  baseUrl,
+  siteId,
+  marketingUrl,
+  onRequireAuth = defaultRequireAuth,
+}: ToolWorkbenchProps) {
   const theme = config.theme;
   const [locale, setLocale] = useState<Locale>(() =>
     typeof window !== "undefined" ? detectLocale() : "en",
   );
-  const [email, setEmail] = useState("demo@example.com");
-  const [password, setPassword] = useState("secret12");
-  const [token, setToken] = useState<string | null>(() =>
+  const [token] = useState<string | null>(() =>
     typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null,
   );
-  const [showAuth, setShowAuth] = useState(false);
   const [text, setText] = useState("");
   const [tone, setTone] = useState(config.tones?.[0] || "professional");
   const [length, setLength] = useState<"short" | "medium">(config.lengths?.[0] || "short");
@@ -47,12 +61,6 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
 
   // length option labels
   const lengthLabel = (x: "short" | "medium") => t(x === "short" ? UI.short : UI.medium, locale);
-
-  function switchLocale(next: Locale) {
-    setLocale(next);
-    setStoredLocale(next);
-    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
-  }
 
   const client = useMemo(
     () =>
@@ -73,53 +81,17 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
   const estCredits =
     config.toolId === "detector" ? 1 : config.toolId === "seo_meta" ? 2 : Math.max(1, Math.ceil(Math.max(chars, 1) / 500));
 
-  async function ensureAuth() {
-    if (token) return token;
-    try {
-      const logged = await client.login(email, password);
-      localStorage.setItem(TOKEN_KEY, logged.access_token);
-      setToken(logged.access_token);
-      return logged.access_token;
-    } catch {
-      const registered = await client.register(email, password);
-      localStorage.setItem(TOKEN_KEY, registered.access_token);
-      setToken(registered.access_token);
-      return registered.access_token;
-    }
-  }
-
-  async function onAuth() {
-    setError(null);
-    try {
-      await ensureAuth();
-      const w = await createCommerceClient({
-        baseUrl,
-        siteId,
-        getAccessToken: () => localStorage.getItem(TOKEN_KEY),
-      }).wallet();
-      setBalance(w.balance);
-      setShowAuth(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }
-
   async function onRun() {
+    if (!beginAuthenticatedRun(token, onRequireAuth)) return;
     setBusy(true);
     setError(null);
     setOutput("");
     setCopied(false);
     try {
-      const access = await ensureAuth();
-      const live = createCommerceClient({
-        baseUrl,
-        siteId,
-        getAccessToken: () => access,
-      });
       const options: Record<string, unknown> = {};
       if (config.toolId === "tone_shift") options.tone = tone;
       if (config.toolId === "summarizer") options.length = length;
-      const res = await live.runTool(config.toolId as ToolId, {
+      const res = await client.runTool(config.toolId as ToolId, {
         text,
         options,
         idempotency_key: `${config.toolId}-${Date.now()}`,
@@ -129,7 +101,6 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
       setOutput(formatResult(config.toolId, res.result));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-      setShowAuth(true);
     } finally {
       setBusy(false);
     }
@@ -172,58 +143,13 @@ export function ToolWorkbench({ config, baseUrl, siteId, marketingUrl }: ToolWor
             ) : null}
           </nav>
           <div style={shell.navRight}>
-            <div style={shell.langSwitch} role="group" aria-label="Language">
-              <button
-                type="button"
-                style={locale === "zh" ? shell.langOn : shell.langOff}
-                onClick={() => switchLocale("zh")}
-              >
-                中文
-              </button>
-              <button
-                type="button"
-                style={locale === "en" ? shell.langOn : shell.langOff}
-                onClick={() => switchLocale("en")}
-              >
-                EN
-              </button>
-            </div>
             <div style={shell.creditChip} title={t(config.billingNote, locale)}>
               <span style={shell.creditLabel}>{t(UI.credits, locale)}</span>
               <strong>{balance === null ? "—" : balance}</strong>
             </div>
-            <button type="button" style={shell.ghostBtn} onClick={() => setShowAuth((v) => !v)}>
-              {token ? t(UI.account, locale) : t(UI.signIn, locale)}
-            </button>
           </div>
         </div>
       </header>
-
-      {showAuth ? (
-        <section style={shell.authBar}>
-          <div style={shell.authInner}>
-            <div>
-              <strong style={{ color: "var(--ink)" }}>{t(UI.authTitle, locale)}</strong>
-              <p style={shell.authHint}>{t(UI.authHint, locale)}</p>
-            </div>
-            <Input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t(UI.email, locale)}
-            />
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t(UI.password, locale)}
-            />
-            <Button type="button" onClick={onAuth}>
-              {t(UI.continue, locale)}
-            </Button>
-
-          </div>
-        </section>
-      ) : null}
 
       <main style={shell.main}>
         <div style={shell.intro}>
@@ -386,32 +312,6 @@ const shell: Record<string, CSSProperties> = {
   navActive: { color: "var(--accent)", fontWeight: 600 },
   navA: { color: "var(--muted)", textDecoration: "none" },
   navRight: { marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 },
-  langSwitch: {
-    display: "inline-flex",
-    border: "1px solid color-mix(in srgb, var(--ink) 12%, transparent)",
-    borderRadius: 999,
-    overflow: "hidden",
-    background: "var(--surface)",
-  },
-  langOn: {
-    border: 0,
-    background: "var(--accent)",
-    color: "#fff",
-    padding: "7px 10px",
-    font: "inherit",
-    fontSize: 12,
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  langOff: {
-    border: 0,
-    background: "transparent",
-    color: "var(--muted)",
-    padding: "7px 10px",
-    font: "inherit",
-    fontSize: 12,
-    cursor: "pointer",
-  },
   creditChip: {
     display: "flex",
     alignItems: "baseline",
@@ -423,28 +323,6 @@ const shell: Record<string, CSSProperties> = {
     fontSize: 14,
   },
   creditLabel: { color: "var(--muted)", fontSize: 12 },
-  ghostBtn: {
-    border: "1px solid color-mix(in srgb, var(--ink) 14%, transparent)",
-    background: "var(--surface)",
-    borderRadius: 999,
-    padding: "8px 14px",
-    cursor: "pointer",
-    font: "inherit",
-  },
-  authBar: {
-    borderBottom: "1px solid color-mix(in srgb, var(--ink) 10%, transparent)",
-    background: "var(--accent-soft)",
-  },
-  authInner: {
-    maxWidth: 1120,
-    margin: "0 auto",
-    padding: "14px 20px",
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 10,
-    alignItems: "center",
-  },
-  authHint: { margin: "4px 0 0", color: "var(--muted)", fontSize: 13 },
   main: { maxWidth: 1120, margin: "0 auto", padding: "36px 20px 72px" },
   intro: { marginBottom: 22, maxWidth: 720 },
   h1: {
