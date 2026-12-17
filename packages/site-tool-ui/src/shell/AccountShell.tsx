@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { t, UI, type Locale } from "../locale";
 import { accountLoginHref } from "./auth";
 
@@ -19,10 +19,10 @@ const LINKS = [
 
 export function AccountShell({ token, currentPath, locale = "en", children }: AccountShellProps) {
   const redirect = accountLoginHref(token, currentPath);
-  if (redirect) {
-    if (typeof window !== "undefined") window.location.href = redirect;
-    return null;
-  }
+  useEffect(() => {
+    if (redirect) window.location.href = redirect;
+  }, [redirect]);
+  if (redirect) return null;
 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-8 md:grid-cols-[12rem_1fr]">

@@ -55,10 +55,12 @@ describe("mergeConfig", () => {
       accentSoft: "#ddeeff",
     });
 
-    expect(style["--accent"]).toBe("#112233");
+    expect(style["--brand-accent"]).toBe("#112233");
     expect(style["--accent-soft"]).toBe("#ddeeff");
     expect(style["--ink"]).toBe(base.theme.ink);
-    expect(style["--muted"]).toBe(base.theme.muted);
+    expect(style["--brand-muted"]).toBe(base.theme.muted);
+    expect(style).not.toHaveProperty("--accent");
+    expect(style).not.toHaveProperty("--muted");
     expect(style["--surface"]).toBe(base.theme.surface);
     expect(style["--canvas"]).toBe(base.theme.canvas);
     expect(style["--display"]).toBe(base.theme.displayFont);

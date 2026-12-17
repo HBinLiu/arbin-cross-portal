@@ -34,23 +34,23 @@ export function mergeConfig(base: SiteToolConfig, site: ResolvedSite): SiteToolC
 }
 
 export type BrandThemeStyle = CSSProperties & {
-  "--accent": string;
+  "--brand-accent": string;
   "--accent-soft": string;
   "--ink": string;
-  "--muted": string;
+  "--brand-muted": string;
   "--surface": string;
   "--canvas": string;
   "--display": string;
   "--body": string;
 };
 
-/** Same custom properties the tool surface already reads (`--accent`, `--canvas`, …). */
+/** Tool-surface palette. Keeps shadcn `--accent` / `--muted` untouched. */
 export function brandThemeStyle(theme: SiteTheme): BrandThemeStyle {
   return {
-    "--accent": theme.accent,
+    "--brand-accent": theme.accent,
     "--accent-soft": theme.accentSoft,
     "--ink": theme.ink,
-    "--muted": theme.muted,
+    "--brand-muted": theme.muted,
     "--surface": theme.surface,
     "--canvas": theme.canvas,
     "--display": theme.displayFont,

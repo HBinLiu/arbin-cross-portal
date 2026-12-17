@@ -19,6 +19,7 @@ export type AccountCreditsProps = {
   siteId: string;
   locale?: Locale;
   token?: string | null;
+  onBalance?: (balance: number) => void;
 };
 
 type SkuKind = "subscription" | "credit_pack";
@@ -96,7 +97,13 @@ export function AccountCreditsPanel({
   );
 }
 
-export function AccountCredits({ baseUrl, siteId, locale = "en", token = null }: AccountCreditsProps) {
+export function AccountCredits({
+  baseUrl,
+  siteId,
+  locale = "en",
+  token = null,
+  onBalance,
+}: AccountCreditsProps) {
   const client = useMemo(
     () =>
       createCommerceClient({
@@ -130,6 +137,7 @@ export function AccountCredits({ baseUrl, siteId, locale = "en", token = null }:
     try {
       const balance = await purchaseWithFakePay(client, skuType, skuId);
       setData((prev) => (prev ? { ...prev, balance } : prev));
+      onBalance?.(balance);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

@@ -59,7 +59,7 @@ describe("AccountShell", () => {
     expect(html).toContain('href="/account" aria-current="page"');
   });
 
-  it("hides the page and redirects when the token is missing", () => {
+  it("hides the page when the token is missing without redirecting during render", () => {
     const assigned: string[] = [];
     vi.stubGlobal("window", {
       location: {
@@ -75,7 +75,7 @@ describe("AccountShell", () => {
 
     expect(html).not.toContain("secret");
     expect(html).not.toContain('href="/account/orders"');
-    expect(assigned).toEqual(["/login?next=%2Faccount%2Forders"]);
+    expect(assigned).toEqual([]);
   });
 });
 
