@@ -18,3 +18,4 @@ export { Spinner, PageLoader } from "./components/ui/spinner";
 export { SiteHeader } from "./shell/SiteHeader";
 export { AccountMenu } from "./shell/AccountMenu";
 export { buildLoginHref } from "./shell/auth";
+export { LandingPage, type LandingPageProps } from "./shell/LandingPage";
