@@ -27,6 +27,10 @@ alwaysApply: false
 
 
 
+## 路由
+
+落地 `/`、工具 `/tool`、账号 `/account*`（资料 `/account`、积分 `/account/credits`、订单 `/account/orders`；顶栏 Pricing 链至 `/account/credits`）。
+
 ## 目录
 
 - 共用运行时：`packages/site-tool-next`、`packages/site-tool-ui`、`packages/commerce-sdk`
