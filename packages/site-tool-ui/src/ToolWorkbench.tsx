@@ -7,6 +7,7 @@ import { Textarea } from "./components/ui/textarea";
 import type { SiteToolConfig } from "./configs";
 import { UI, detectLocale, t, type Locale } from "./locale";
 import { buildLoginHref } from "./shell/auth";
+import { brandThemeStyle } from "./shell/mergeConfig";
 
 const TOKEN_KEY = "arbin_site_token";
 
@@ -25,28 +26,29 @@ export type ToolWorkbenchProps = {
   config: SiteToolConfig;
   baseUrl: string;
   siteId: string;
-  marketingUrl?: string;
+  locale?: Locale;
   onRequireAuth?: () => void;
+  onBalance?: (balance: number) => void;
 };
 
 export function ToolWorkbench({
   config,
   baseUrl,
   siteId,
-  marketingUrl,
+  locale: localeProp,
   onRequireAuth = defaultRequireAuth,
+  onBalance,
 }: ToolWorkbenchProps) {
-  const theme = config.theme;
-  const [locale, setLocale] = useState<Locale>(() =>
+  const [detectedLocale, setDetectedLocale] = useState<Locale>(() =>
     typeof window !== "undefined" ? detectLocale() : "en",
   );
+  const locale = localeProp ?? detectedLocale;
   const [token] = useState<string | null>(() =>
     typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null,
   );
   const [text, setText] = useState("");
   const [tone, setTone] = useState(config.tones?.[0] || "professional");
   const [length, setLength] = useState<"short" | "medium">(config.lengths?.[0] || "short");
-  const [balance, setBalance] = useState<number | null>(null);
   const [output, setOutput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,10 +56,10 @@ export function ToolWorkbench({
   const [lastCost, setLastCost] = useState<number | null>(null);
 
   useEffect(() => {
-    const next = detectLocale();
-    setLocale(next);
+    const next = localeProp ?? detectLocale();
+    if (!localeProp) setDetectedLocale(next);
     document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
-  }, []);
+  }, [localeProp]);
 
   // length option labels
   const lengthLabel = (x: "short" | "medium") => t(x === "short" ? UI.short : UI.medium, locale);
@@ -71,11 +73,6 @@ export function ToolWorkbench({
       }),
     [baseUrl, siteId, token],
   );
-
-  useEffect(() => {
-    if (!token) return;
-    client.wallet().then((w) => setBalance(w.balance)).catch(() => {});
-  }, [client, token]);
 
   const chars = text.trim().length;
   const estCredits =
@@ -96,7 +93,7 @@ export function ToolWorkbench({
         options,
         idempotency_key: `${config.toolId}-${Date.now()}`,
       });
-      setBalance(res.balance);
+      onBalance?.(res.balance);
       setLastCost(res.credits_charged);
       setOutput(formatResult(config.toolId, res.result));
     } catch (e) {
@@ -113,44 +110,10 @@ export function ToolWorkbench({
     setTimeout(() => setCopied(false), 1500);
   }
 
-  const css = {
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-    "--ink": theme.ink,
-    "--muted": theme.muted,
-    "--surface": theme.surface,
-    "--canvas": theme.canvas,
-    "--display": theme.displayFont,
-    "--body": theme.bodyFont,
-  } as CSSProperties;
-
   const creditWord = estCredits === 1 ? t(UI.credit, locale) : t(UI.creditsUnit, locale);
 
   return (
-    <div style={{ ...shell.page, ...css }}>
-      <header style={shell.nav}>
-        <div style={shell.navInner}>
-          <a href={marketingUrl || "#"} style={shell.brandLink}>
-            <span style={shell.brandMark} />
-            <span style={shell.brandName}>{config.brand}</span>
-          </a>
-          <nav style={shell.navLinks}>
-            <span style={shell.navActive}>{t(UI.tool, locale)}</span>
-            {marketingUrl ? (
-              <a href={marketingUrl} style={shell.navA}>
-                {t(UI.home, locale)}
-              </a>
-            ) : null}
-          </nav>
-          <div style={shell.navRight}>
-            <div style={shell.creditChip} title={t(config.billingNote, locale)}>
-              <span style={shell.creditLabel}>{t(UI.credits, locale)}</span>
-              <strong>{balance === null ? "—" : balance}</strong>
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <div style={{ ...shell.page, ...brandThemeStyle(config.theme) }}>
       <main style={shell.main}>
         <div style={shell.intro}>
           <h1 style={shell.h1}>{t(config.tagline, locale)}</h1>
@@ -283,46 +246,6 @@ const shell: Record<string, CSSProperties> = {
     color: "var(--ink)",
     fontFamily: "var(--body)",
   },
-  nav: {
-    position: "sticky",
-    top: 0,
-    zIndex: 20,
-    backdropFilter: "blur(10px)",
-    background: "color-mix(in srgb, var(--canvas) 82%, white)",
-    borderBottom: "1px solid color-mix(in srgb, var(--ink) 10%, transparent)",
-  },
-  navInner: {
-    maxWidth: 1120,
-    margin: "0 auto",
-    padding: "14px 20px",
-    display: "flex",
-    alignItems: "center",
-    gap: 20,
-  },
-  brandLink: { display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" },
-  brandMark: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
-    background: "var(--accent)",
-    boxShadow: "0 0 0 4px var(--accent-soft)",
-  },
-  brandName: { fontFamily: "var(--display)", fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" },
-  navLinks: { display: "flex", gap: 16, marginLeft: 12, fontSize: 14 },
-  navActive: { color: "var(--accent)", fontWeight: 600 },
-  navA: { color: "var(--muted)", textDecoration: "none" },
-  navRight: { marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 },
-  creditChip: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: 8,
-    padding: "8px 12px",
-    borderRadius: 999,
-    background: "var(--surface)",
-    border: "1px solid color-mix(in srgb, var(--ink) 12%, transparent)",
-    fontSize: 14,
-  },
-  creditLabel: { color: "var(--muted)", fontSize: 12 },
   main: { maxWidth: 1120, margin: "0 auto", padding: "36px 20px 72px" },
   intro: { marginBottom: 22, maxWidth: 720 },
   h1: {

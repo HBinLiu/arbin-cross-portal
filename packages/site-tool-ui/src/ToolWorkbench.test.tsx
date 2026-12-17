@@ -6,13 +6,14 @@ import { beginAuthenticatedRun, defaultRequireAuth, ToolWorkbench } from "./Tool
 
 const config = SITE_TOOL_CONFIGS.humanizer;
 
-function markup(onRequireAuth?: () => void) {
+function markup(onRequireAuth?: () => void, locale?: "en" | "zh") {
   return renderToStaticMarkup(
     createElement(ToolWorkbench, {
       config,
       baseUrl: "http://127.0.0.1:8000",
       siteId: "site-1",
       onRequireAuth,
+      locale,
     }),
   );
 }
@@ -43,6 +44,20 @@ describe("ToolWorkbench", () => {
     expect(html).not.toContain(">EN<");
     expect(html).not.toContain(">Sign in<");
     expect(html).not.toContain(">Continue<");
+
+    expect(html).toContain("Make AI drafts sound natural");
+    expect(html).not.toContain("<header");
+    expect(html).not.toContain(">Home<");
+    expect(html).not.toContain(">Tool<");
+    expect(html).not.toContain(">Credits<");
+  });
+
+  it("uses the locale prop for tool copy", () => {
+    const html = markup(undefined, "zh");
+
+    expect(html).toContain("让 AI 草稿读起来更自然");
+    expect(html).toContain(">输入<");
+    expect(html).toContain(">人性化改写<");
   });
 
   it("calls onRequireAuth when a run has no token, and skips it when a token is present", () => {
