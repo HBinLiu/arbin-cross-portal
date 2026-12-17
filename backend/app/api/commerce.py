@@ -90,6 +90,47 @@ def create_order(
     }
 
 
+@router.get("/sites/{site_id}/me")
+def my_profile(
+    site_id: str,
+    db: Session = Depends(get_db),
+    user: SiteUser = Depends(get_current_site_user),
+) -> dict:
+    if user.site_id != site_id:
+        raise HTTPException(status_code=403, detail="site mismatch")
+    return {"id": user.id, "email": user.email, "site_id": user.site_id}
+
+
+@router.get("/sites/{site_id}/orders")
+def list_my_orders(
+    site_id: str,
+    db: Session = Depends(get_db),
+    user: SiteUser = Depends(get_current_site_user),
+) -> dict:
+    if user.site_id != site_id:
+        raise HTTPException(status_code=403, detail="site mismatch")
+    rows = (
+        db.query(Order)
+        .filter(Order.site_id == site_id, Order.user_id == user.id)
+        .order_by(Order.created_at.desc())
+        .all()
+    )
+    return {
+        "items": [
+            {
+                "id": o.id,
+                "sku_type": o.sku_type,
+                "sku_id": o.sku_id,
+                "amount_cents": o.amount_cents,
+                "currency": o.currency,
+                "status": o.status,
+                "created_at": o.created_at.isoformat() if o.created_at else None,
+            }
+            for o in rows
+        ]
+    }
+
+
 @router.post("/payments/fake/simulate/{provider_ref}")
 def simulate_fake_pay(provider_ref: str, db: Session = Depends(get_db)) -> dict:
     provider = get_payment_provider()
