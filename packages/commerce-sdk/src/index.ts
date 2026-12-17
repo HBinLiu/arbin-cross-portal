@@ -97,6 +97,12 @@ export function createCommerceClient(opts: CommerceClientOptions) {
         body: JSON.stringify({ email, password }),
       });
     },
+    me() {
+      return request<{ id: string; email: string; site_id: string }>(
+        opts,
+        `/api/v1/sites/${opts.siteId}/me`,
+      );
+    },
     catalog() {
       return request<{
         plans: Array<{ id: string; name: string; period: string; price_cents: number }>;
@@ -113,6 +119,19 @@ export function createCommerceClient(opts: CommerceClientOptions) {
         method: "POST",
         body: JSON.stringify({ sku_type: skuType, sku_id: skuId }),
       });
+    },
+    listOrders() {
+      return request<{
+        items: Array<{
+          id: string;
+          sku_type: string;
+          sku_id: string;
+          amount_cents: number;
+          currency: string;
+          status: string;
+          created_at: string | null;
+        }>;
+      }>(opts, `/api/v1/sites/${opts.siteId}/orders`);
     },
     simulateFakePay(providerRef: string) {
       return request<{ order_id: string; status: string }>(
